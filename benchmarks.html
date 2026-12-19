@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Local AI Benchmark Results — Consumer Bench</title>
   <meta name="description" content="Compare Consumer Benchmark results: tokens per second, accuracy, RAM and VRAM for local AI models on an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4.">
-  <meta name="keywords" content="Consumer Benchmark, Local AI Benchmark, local LLM, local AI, benchmarks, RTX 5060 Ti, llama.cpp, GGUF, quantization, coding model">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/benchmarks.html">
   <meta property="og:type" content="website">
@@ -24,11 +23,9 @@
   <meta name="twitter:description" content="Compare Consumer Benchmark results: tokens per second, accuracy, RAM and VRAM for local AI models on an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta name="twitter:image:alt" content="Consumer Bench social card: local LLM coding measured on a $1,300 PC, with the rig specs and 150 tok/s, 9/9 accuracy and 3 prompts.">
-  <script src="assets/seo.js"></script>
+  <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -36,7 +33,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo-link" href="index.html">
-        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="2429" height="592">
+        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="benchmarks.html" class="active">Benchmarks</a>
@@ -63,11 +60,11 @@
     <section class="chart-card" aria-labelledby="chart-title">
       <h2 class="chart-title" id="chart-title">Speed vs. accuracy</h2>
       <p class="chart-sub">Tokens per second (bar, top) and accuracy score (dot, bottom) per model, same prompts.</p>
-      <div class="chart" id="glance-chart" role="img" aria-label="Bar chart: Qwen 4 35B IQ3_XXS 27 tok/s, 9/9; Gemma 4 26B IQ3_XXS 91 tok/s, 7.5/9; Qwen 4 Basalt NVFP4 150 tok/s, 7/9.">
+      <div class="chart" id="glance-chart" role="img" aria-label="Bar chart: Qwen 4 35B IQ3_XXS 27 tok/s, 9/9; Gemma 4 26B IQ3_XXS 91 tok/s, 7.5/9; Qwen 4 35B Basalt NVFP4 150 tok/s, 7/9.">
         <!-- Row 1: speed -->
         <div class="chart-row"><span class="chart-label">Qwen 4 35B <small>IQ3_XXS</small></span><span class="chart-track"><span class="chart-bar" style="width:18%"><b>27 tok/s</b></span></span></div>
         <div class="chart-row"><span class="chart-label">Gemma 4 26B <small>IQ3_XXS</small></span><span class="chart-track"><span class="chart-bar" style="width:60.7%"><b>91 tok/s</b></span></span></div>
-        <div class="chart-row"><span class="chart-label">Qwen 4 (Basalt) <small>NVFP4</small></span><span class="chart-track"><span class="chart-bar" style="width:100%"><b>150 tok/s</b></span></span></div>
+        <div class="chart-row"><span class="chart-label">Qwen 4 35B (Basalt) <small>NVFP4</small></span><span class="chart-track"><span class="chart-bar" style="width:100%"><b>150 tok/s</b></span></span></div>
         <!-- Row 2: accuracy -->
         <div class="chart-row chart-row-acc"><span class="chart-label">Accuracy score</span><span class="chart-track acc"><span class="chart-dot" style="left:calc(100% - 16px)"><b>9/9</b></span></span></div>
         <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:83.3%"><b>7.5/9</b></span></span></div>
@@ -103,13 +100,14 @@
               <td><a class="report-link" href="report-gemma4.html">Full report</a></td>
             </tr>
             <tr>
-              <td>Qwen 4 (Basalt)</td><td>NVFP4</td><td class="n">26 GB</td><td class="n">16 GB</td><td class="n">48k</td><td class="n tok">145–150</td>
+              <td>Qwen 4 35B (Basalt)</td><td>NVFP4</td><td class="n">26 GB</td><td class="n">16 GB</td><td class="n">48k</td><td class="n tok">145–150</td>
               <td><a class="report-link" href="report-qwen4-basalt.html">Full report</a></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="no-results" id="no-results">No models match your search.</div>
+      <div class="no-results" id="no-results" hidden>No models match your search.</div>
+      <p class="sr-only" role="status" id="search-status"></p>
     </div>
   </main>
 
@@ -128,6 +126,7 @@
     const input = document.getElementById('search');
     const rows = Array.from(document.querySelectorAll('#models-table tbody tr'));
     const empty = document.getElementById('no-results');
+    const status = document.getElementById('search-status');
     input.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
       let visible = 0;
@@ -136,7 +135,10 @@
         row.hidden = !hit;
         if (hit) visible++;
       });
-      empty.style.display = visible ? 'none' : 'block';
+      empty.hidden = visible > 0;
+      status.textContent = q
+        ? (visible ? visible + (visible === 1 ? ' model matches' : ' models match') + ' your search.' : 'No models match your search.')
+        : '';
     });
   </script>
 

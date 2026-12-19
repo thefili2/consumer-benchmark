@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qwen 4 35B — Local AI Benchmark Report — Consumer Bench</title>
   <meta name="description" content="Qwen 4 35B IQ3_XXS on an RTX 5060 Ti 16 GB: 14–27 tok/s with CPU offloading and 9/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
-  <meta name="keywords" content="Consumer Benchmark, Local AI Benchmark, Qwen 4 35B, IQ3_XXS, RTX 5060 Ti, local LLM, GGUF, quantization, coding model">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/report-qwen4.html">
   <meta property="og:type" content="article">
@@ -26,11 +25,9 @@
   <meta name="twitter:description" content="Qwen 4 35B IQ3_XXS on an RTX 5060 Ti 16 GB: 14–27 tok/s with CPU offloading and 9/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta name="twitter:image:alt" content="Consumer Bench social card: local LLM coding measured on a $1,300 PC, with the rig specs and 150 tok/s, 9/9 accuracy and 3 prompts.">
-  <script src="assets/seo.js"></script>
+  <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -38,7 +35,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo-link" href="index.html">
-        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="2429" height="592">
+        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="benchmarks.html" class="active">Benchmarks</a>
@@ -50,10 +47,6 @@
   </header>
 
   <main class="article">
-
-    <!-- PAGE CONTENT — edit freely. Building blocks: <h1> title, <h2>/<h3> section
-         headings, <p> paragraphs, <ul><li> bullets, <code> inline badges.
-         Copy an existing block and edit it to add a new section. -->
 
     <div class="article-meta">
       <span>Published Dec 11, 2026</span>
@@ -85,10 +78,6 @@
     <h2>Verdict</h2>
 
     <p>If you have 16 GB of VRAM paired with 32 GB of system RAM, <code>IQ3_XXS</code> makes Qwen 4 35B usable for multi-step coding tasks. Throughput dips under heavier context loads, but accuracy held on every prompt.</p>
-
-    <!-- ============================================================
-         END OF YOUR CONTENT — don't edit below this line
-         ============================================================ -->
 
   </main>
 

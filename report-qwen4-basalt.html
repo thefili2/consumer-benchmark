@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qwen 4 26B (Basalt) — Local AI Benchmark — Consumer Bench</title>
-  <meta name="description" content="Qwen 4 26B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3. Full report.">
-  <meta name="keywords" content="Consumer Benchmark, Local AI Benchmark, Qwen 4 26B, Basalt, NVFP4, RTX 5060 Ti, local LLM, quantization, coding model">
+  <title>Qwen 4 35B (Basalt) — Local AI Benchmark — Consumer Bench</title>
+  <meta name="description" content="Qwen 4 35B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3. Full report.">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/report-qwen4-basalt.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Consumer Bench">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Qwen 4 26B (Basalt) — Local AI Benchmark — Consumer Bench">
-  <meta property="og:description" content="Qwen 4 26B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3. Full report.">
+  <meta property="og:title" content="Qwen 4 35B (Basalt) — Local AI Benchmark — Consumer Bench">
+  <meta property="og:description" content="Qwen 4 35B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3. Full report.">
   <meta property="og:url" content="https://consumerbenchmark.xyz/report-qwen4-basalt.html">
   <meta property="og:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -22,15 +21,13 @@
   <meta property="article:modified_time" content="2026-12-18T00:00:00+00:00">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@filicodes">
-  <meta name="twitter:title" content="Qwen 4 26B (Basalt) — Local AI Benchmark — Consumer Bench">
-  <meta name="twitter:description" content="Qwen 4 26B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3. Full report.">
+  <meta name="twitter:title" content="Qwen 4 35B (Basalt) — Local AI Benchmark — Consumer Bench">
+  <meta name="twitter:description" content="Qwen 4 35B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3. Full report.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta name="twitter:image:alt" content="Consumer Bench social card: local LLM coding measured on a $1,300 PC, with the rig specs and 150 tok/s, 9/9 accuracy and 3 prompts.">
-  <script src="assets/seo.js"></script>
+  <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -38,7 +35,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo-link" href="index.html">
-        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="2429" height="592">
+        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="benchmarks.html" class="active">Benchmarks</a>
@@ -51,23 +48,19 @@
 
   <main class="article">
 
-    <!-- PAGE CONTENT — edit freely. Building blocks: <h1> title, <h2>/<h3> section
-         headings, <p> paragraphs, <ul><li> bullets, <code> inline badges.
-         Copy an existing block and edit it to add a new section. -->
-
     <div class="article-meta">
       <span>Published Dec 14, 2026</span>
       <span>Consumer Bench Team</span>
     </div>
 
-    <h1>Qwen 4 26B (Basalt)</h1>
+    <h1>Qwen 4 35B (Basalt)</h1>
     <p class="lead"><code>NVFP4</code> served through Basalt · <a href="the-rig.html">The rig</a></p>
 
     <hr class="divider">
 
     <h2>Overview</h2>
 
-    <p>For this run, Qwen 4 26B was served through <b>Basalt</b> using the <code>NVFP4</code> quantization with a <b>48k context window</b>. The model was noticeably faster than our earlier GGUF-based Qwen 4 run, finishing the first two prompts in a few minutes, though it stumbled on Prompt 3, where two of the three checks came back wrong.</p>
+    <p>For this run, Qwen 4 35B was served through <b>Basalt</b> using the <code>NVFP4</code> quantization with a <b>48k context window</b>. The model was noticeably faster than our earlier GGUF-based Qwen 4 run, finishing the first two prompts in a few minutes, though it stumbled on Prompt 3, where two of the three checks came back wrong.</p>
 
     <h2>Benchmark results</h2>
 
@@ -81,7 +74,7 @@
     <h2>Setup</h2>
 
     <ul>
-      <li><b>Model</b>: Qwen 4 26B</li>
+      <li><b>Model</b>: Qwen 4 35B</li>
       <li><b>Quantization</b>: <code>NVFP4</code> through Basalt</li>
       <li><b>Context window</b>: <span class="num">48k</span></li>
     </ul>
@@ -92,11 +85,7 @@
 
     <h2>Verdict</h2>
 
-    <p>Running Qwen 4 26B as <code>NVFP4</code> through Basalt delivered the fastest throughput in the Consumer Benchmark so far — around <span class="num">145–150 tok/s</span> — for fast turnaround on coding tasks. The trade-off was accuracy on Prompt 3, where the model got 2 of 3 checks wrong, so it's best suited to workflows where speed matters more than getting every detail right.</p>
-
-    <!-- ============================================================
-         END OF YOUR CONTENT — don't edit below this line
-         ============================================================ -->
+    <p>Running Qwen 4 35B as <code>NVFP4</code> through Basalt delivered the fastest throughput in the Consumer Benchmark so far — around <span class="num">145–150 tok/s</span> — for fast turnaround on coding tasks. The trade-off was accuracy on Prompt 3, where the model got 2 of 3 checks wrong, so it's best suited to workflows where speed matters more than getting every detail right.</p>
 
   </main>
 
@@ -114,8 +103,8 @@
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "Qwen 4 26B NVFP4 via Basalt hits 150 tok/s on a 16 GB GPU but fails 2 of 3 checks in the Consumer Benchmark.",
-    "description": "Qwen 4 26B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3.",
+    "headline": "Qwen 4 35B NVFP4 via Basalt hits 150 tok/s on a 16 GB GPU but fails 2 of 3 checks in the Consumer Benchmark.",
+    "description": "Qwen 4 35B NVFP4 via Basalt on an RTX 5060 Ti 16 GB: 145–150 tok/s in our Consumer Benchmark, but 2 of 3 checks wrong on Prompt 3.",
     "dateModified": "2026-12-18",
     "datePublished": "2026-12-14",
     "inLanguage": "en",
@@ -123,7 +112,7 @@
     "author": {"@type": "Organization", "name": "Consumer Bench"},
     "publisher": {"@type": "Organization", "name": "Consumer Bench", "url": "https://consumerbenchmark.xyz/"},
     "isPartOf": {"@type": "WebSite", "name": "Consumer Bench", "url": "https://consumerbenchmark.xyz/"},
-    "about": {"@type": "Thing", "name": "Qwen 4 26B"}
+    "about": {"@type": "Thing", "name": "Qwen 4 35B"}
   }
   </script>
 

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coding Prompts — Local AI Benchmark — Consumer Bench</title>
   <meta name="description" content="The three standardized prompts behind the Consumer Benchmark: a CLI Tetris game, an A* pathfinding visualizer and a Python trace, each scored out of 3.">
-  <meta name="keywords" content="Consumer Benchmark, Local AI Benchmark, coding prompts, local LLM, local AI, benchmarks, RTX 5060 Ti, coding model">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/prompts.html">
   <meta property="og:type" content="article">
@@ -26,11 +25,9 @@
   <meta name="twitter:description" content="The three standardized prompts behind the Consumer Benchmark: a CLI Tetris game, an A* pathfinding visualizer and a Python trace, each scored out of 3.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta name="twitter:image:alt" content="Consumer Bench social card: local LLM coding measured on a $1,300 PC, with the rig specs and 150 tok/s, 9/9 accuracy and 3 prompts.">
-  <script src="assets/seo.js"></script>
+  <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -38,7 +35,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo-link" href="index.html">
-        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="2429" height="592">
+        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="benchmarks.html">Benchmarks</a>
@@ -51,10 +48,6 @@
 
   <main class="page">
 
-    <!-- PROMPT PAGE — each prompt is a <section class="prompt"> with one .code-card.
-         The text inside <pre><code> is what the copy button sends to the clipboard,
-         so keep every prompt in one plain-text block. -->
-
     <div class="page-head">
       <h1 class="page-title">The prompts
         <small>The same three prompts every Consumer Benchmark run uses · <a href="benchmarks.html">Benchmarks</a></small>
@@ -62,6 +55,7 @@
     </div>
 
     <p class="page-intro">Copy the prompts below to reproduce a run. They are the fixed half of this local AI benchmark: same wording, same three checks, every model.</p>
+    <p class="sr-only" role="status" id="copy-status"></p>
 
     <section class="prompt">
       <div class="code-card">
@@ -159,11 +153,14 @@ Required format (no markdown or comments):
   </footer>
 
   <script>
+    var copyStatus = document.getElementById('copy-status');
     document.querySelectorAll('.copy-btn').forEach(function (btn) {
       var code = btn.closest('.code-card').querySelector('code').innerText;
+      var label = btn.closest('.code-head').querySelector('h2').firstChild.textContent.trim();
       btn.addEventListener('click', function () {
         function done() {
           btn.textContent = 'Copied';
+          copyStatus.textContent = label + ' copied to clipboard.';
           setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
         }
         if (navigator.clipboard) {

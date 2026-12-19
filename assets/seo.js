@@ -10,7 +10,7 @@
   if (!local) {
     var s = document.createElement('script');
     s.async = true;
-    s.src = '//gc.zgo.at/count.js';
+    s.src = 'https://gc.zgo.at/count.js';
     s.dataset.goatcounter = 'https://filicodes.goatcounter.com/count';
     document.head.appendChild(s);
   }
