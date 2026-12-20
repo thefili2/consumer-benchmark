@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A* Visualizer — Pathfinding on a 30×20 grid</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  button, select {
+    background: #0b1220;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0b1220; font-weight: 600; border-color: var(--accent); }
+  button.primary:hover { background: #7dd3fc; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  input[type="range"] { accent-color: var(--accent); width: 140px; }
+
+  #board {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: crosshair;
+    display: block;
+    touch-action: none;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+  .stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
+  .stats .stat { display: flex; flex-direction: column; align-items: center; }
+  .stats .stat .value { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+  .stats .stat .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  #message { margin-top: 10px; font-size: 0.85rem; min-height: 1.2em; color: #fbbf24; }
+</style>
+</head>
+<body>
+
+<h1>A* Pathfinding Visualizer</h1>
+<p class="subtitle">Drag to draw/erase walls · drag the green node (Start) or red node (Goal) to move them</p>
+
+<div class="controls">
+  <button id="btnStart" class="primary">▶ Start</button>
+  <button id="btnPause" disabled>⏸ Pause</button>
+  <button id="btnReset">↺ Reset</button>
+  <button id="btnClearWalls">🧹 Clear walls</button>
+  <button id="btnMaze">🎲 Generate random maze</button>
+
+  <div class="control-group">
+    <label for="heuristic">Heuristic:</label>
+    <select id="heuristic">
+      <option value="manhattan">Manhattan</option>
+      <option value="euclidean">Euclidean</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="speed">Speed:</label>
+    <input type="range" id="speed" min="1" max="100" value="70">
+  </div>
+</div>
+
+<canvas id="board"></canvas>
+
+<div class="legend">
+  <span><span class="swatch" style="background:#22c55e"></span> Start</span>
+  <span><span class="swatch" style="background:#ef4444"></span> Goal</span>
+  <span><span class="swatch" style="background:#1e293b;border:1px solid #475569"></span> Wall</span>
+  <span><span class="swatch" style="background:#38bdf8"></span> Open set (in queue)</span>
+  <span><span class="swatch" style="background:#a78bfa"></span> Closed set (explored)</span>
+  <span><span class="swatch" style="background:#fbbf24"></span> Final path</span>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="value" id="statVisited">–</span><span class="label">Nodes visited</span></div>
+  <div class="stat"><span class="value" id="statLength">–</span><span class="label">Path length</span></div>
+  <div class="stat"><span class="value" id="statTime">–</span><span class="label">Compute time</span></div>
+</div>
+
+<div id="message"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Configuration ----------
+  const COLS = 30, ROWS = 20, CELL = 28;
+  const COLORS = {
+    empty:   "#0b1220",
+    grid:    "#1e293b",
+    wall:    "#334155",
+    open:    "#38bdf8",
+    closed:  "#a78bfa",
+    path:    "#fbbf24",
+    start:   "#22c55e",
+    goal:    "#ef4444",
+  };
+
+  // ---------- Stato ----------
+  const walls = Array.from({ length: ROWS }, () => new Array(COLS).fill(false));
+  let start = { r: 3, c: 4 };
+  let goal  = { r: 16, c: 25 };
+
+  // animation
+  let anim = null;          // { events, path, phase, idx, openSet, closedSet, pathSet, timer }
+  let paused = false;
+  let computeTime = 0;
+
+  // ---------- Canvas ----------
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+  canvas.width = COLS * CELL;
+  canvas.height = ROWS * CELL;
+
+  function key(r, c) { return r * COLS + c; }
+  function inBounds(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS; }
+
+  // ---------- Min-heap for A* ----------
+  class MinHeap {
+    constructor() { this.a = []; }
+    get size() { return this.a.length; }
+    push(node) {
+      const a = this.a;
+      a.push(node);
+      let i = a.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (a[p].f <= a[i].f) break;
+        [a[p], a[i]] = [a[i], a[p]];
+        i = p;
+      }
+    }
+    pop() {
+      const a = this.a;
+      const top = a[0];
+      const last = a.pop();
+      if (a.length) {
+        a[0] = last;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1, r = 2 * i + 2;
+          let s = i;
+          if (l < a.length && a[l].f < a[s].f) s = l;
+          if (r < a.length && a[r].f < a[s].f) s = r;
+          if (s === i) break;
+          [a[i], a[s]] = [a[s], a[i]];
+          i = s;
+        }
+      }
+      return top;
+    }
+  }
+
+  // ---------- Heuristics ----------
+  function heuristic(a, b, type) {
+    const dr = Math.abs(a.r - b.r), dc = Math.abs(a.c - b.c);
+    return type === "euclidean" ? Math.hypot(dr, dc) : dr + dc;
+  }
+
+  // ---------- A* ----------
+  function runAStar() {
+    const type = document.getElementById("heuristic").value;
+    const gScore = new Map(), fScore = new Map(), cameFrom = new Map();
+    const openSet = new Set(), closedSet = new Set();
+    const events = []; // { type: "open" | "close", r, c }
+
+    const h = heuristic(start, goal, type);
+    const heap = new MinHeap();
+    heap.push({ r: start.r, c: start.c, g: 0, f: h });
+    gScore.set(key(start.r, start.c), 0);
+    fScore.set(key(start.r, start.c), h);
+    openSet.add(key(start.r, start.c));
+    events.push({ type: "open", r: start.r, c: start.c });
+
+    const t0 = performance.now();
+    let found = false;
+
+    while (heap.size > 0) {
+      const cur = heap.pop();
+      const ck = key(cur.r, cur.c);
+      if (closedSet.has(ck)) continue;
+      closedSet.add(ck);
+      openSet.delete(ck);
+      events.push({ type: "close", r: cur.r, c: cur.c });
+
+      if (cur.r === goal.r && cur.c === goal.c) { found = true; break; }
+
+      for (const [dr, dc] of [[0,1],[1,0],[0,-1],[-1,0]]) {
+        const nr = cur.r + dr, nc = cur.c + dc;
+        if (!inBounds(nr, nc) || walls[nr][nc]) continue;
+        const nk = key(nr, nc);
+        if (closedSet.has(nk)) continue;
+        const tentative = cur.g + 1;
+        if (tentative < (gScore.get(nk) ?? Infinity)) {
+          cameFrom.set(nk, ck);
+          gScore.set(nk, tentative);
+          const f = tentative + heuristic({ r: nr, c: nc }, goal, type);
+          fScore.set(nk, f);
+          if (!openSet.has(nk)) {
+            openSet.add(nk);
+            events.push({ type: "open", r: nr, c: nc });
+          }
+          heap.push({ r: nr, c: nc, g: tentative, f });
+        }
+      }
+    }
+
+    computeTime = performance.now() - t0;
+
+    let path = [];
+    if (found) {
+      let ck = key(goal.r, goal.c);
+      while (ck !== undefined) {
+        const r = Math.floor(ck / COLS), c = ck % COLS;
+        path.push({ r, c });
+        ck = cameFrom.get(ck);
+      }
+      path.reverse();
+    }
+    return { events, path, found };
+  }
+
+  // ---------- Drawing ----------
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const x = c * CELL, y = r * CELL;
+        let color = COLORS.empty;
+        if (walls[r][c]) color = COLORS.wall;
+        if (anim) {
+          const k = key(r, c);
+          if (anim.pathSet.has(k)) color = COLORS.path;
+          else if (anim.closedSet.has(k)) color = COLORS.closed;
+          else if (anim.openSet.has(k)) color = COLORS.open;
+        }
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, CELL, CELL);
+        ctx.strokeStyle = COLORS.grid;
+        ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+      }
+    }
+
+    // Start and Goal
+    drawNode(start, COLORS.start, "S");
+    drawNode(goal, COLORS.goal, "G");
+  }
+
+  function drawNode(pos, color, label) {
+    const x = pos.c * CELL, y = pos.r * CELL;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x + CELL / 2, y + CELL / 2, CELL / 2 - 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0b1220";
+    ctx.font = "bold 12px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x + CELL / 2, y + CELL / 2 + 1);
+  }
+
+  // ---------- Mouse interaction ----------
+  let dragMode = null; // "wall-draw" | "wall-erase" | "start" | "goal"
+
+  function cellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const c = Math.floor((e.clientX - rect.left) / (rect.width / COLS));
+    const r = Math.floor((e.clientY - rect.top) / (rect.height / ROWS));
+    return inBounds(r, c) ? { r, c } : null;
+  }
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    stopAnimation();
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+
+    if (cell.r === start.r && cell.c === start.c) { dragMode = "start"; return; }
+    if (cell.r === goal.r && cell.c === goal.c)  { dragMode = "goal";  return; }
+    if (walls[cell.r][cell.c]) { dragMode = "wall-erase"; walls[cell.r][cell.c] = false; }
+    else                        { dragMode = "wall-draw"; walls[cell.r][cell.c] = true; }
+    draw();
+  });
+
+  canvas.addEventListener("mousemove", (e) => {
+    if (!dragMode) return;
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    const isEndpoint = (cell.r === start.r && cell.c === start.c) ||
+                       (cell.r === goal.r && cell.c === goal.c);
+
+    if (dragMode === "start" || dragMode === "goal") {
+      if (isEndpoint) return;
+      walls[cell.r][cell.c] = false;
+      if (dragMode === "start") start = cell; else goal = cell;
+    } else {
+      if (isEndpoint) return; // don't place walls on Start/Goal
+      walls[cell.r][cell.c] = (dragMode === "wall-draw");
+    }
+    draw();
+  });
+
+  window.addEventListener("mouseup", () => { dragMode = null; });
+
+  // ---------- Animation ----------
+  const btnStart = document.getElementById("btnStart");
+  const btnPause = document.getElementById("btnPause");
+  const message  = document.getElementById("message");
+
+  function delayPerStep() {
+    const v = Number(document.getElementById("speed").value); // 1..100
+    return Math.max(1, 220 - v * 2); // 1 → 218ms, 100 → 20ms
+  }
+
+  function stopAnimation() {
+    if (anim && anim.timer) clearTimeout(anim.timer);
+    anim = null;
+    paused = false;
+    btnStart.disabled = false;
+    btnStart.textContent = "▶ Start";
+    btnPause.disabled = true;
+    draw();
+  }
+
+  function resetStats() {
+    document.getElementById("statVisited").textContent = "–";
+    document.getElementById("statLength").textContent = "–";
+    document.getElementById("statTime").textContent = "–";
+    message.textContent = "";
+  }
+
+  btnStart.addEventListener("click", () => {
+    stopAnimation();
+    resetStats();
+
+    const result = runAStar();
+    anim = {
+      events: result.events,
+      path: result.path,
+      found: result.found,
+      phase: "search",
+      idx: 0,
+      openSet: new Set(),
+      closedSet: new Set(),
+      pathSet: new Set(),
+      timer: null,
+    };
+    btnStart.disabled = true;
+    btnPause.disabled = false;
+    tick();
+  });
+
+  btnPause.addEventListener("click", () => {
+    paused = !paused;
+    btnPause.textContent = paused ? "⏵ Resume" : "⏸ Pause";
+    if (!paused) tick();
+  });
+
+  function tick() {
+    if (!anim || paused) return;
+
+    if (anim.phase === "search") {
+      if (anim.idx >= anim.events.length) {
+        finishSearch();
+        return;
+      }
+      // apply a small batch for high speeds
+      const batch = delayPerStep() <= 5 ? 4 : 1;
+      for (let i = 0; i < batch && anim.idx < anim.events.length; i++) {
+        const ev = anim.events[anim.idx++];
+        const k = key(ev.r, ev.c);
+        if (ev.type === "open") { anim.openSet.add(k); anim.closedSet.delete(k); }
+        else { anim.closedSet.add(k); anim.openSet.delete(k); }
+      }
+      draw();
+      anim.timer = setTimeout(tick, delayPerStep());
+    } else if (anim.phase === "path") {
+      if (anim.idx >= anim.path.length) {
+        finishPath();
+        return;
+      }
+      anim.pathSet.add(key(anim.path[anim.idx].r, anim.path[anim.idx].c));
+      anim.idx++;
+      draw();
+      anim.timer = setTimeout(tick, Math.max(15, delayPerStep()));
+    }
+  }
+
+  function finishSearch() {
+    if (!anim.found) {
+      message.textContent = "❌ No path found: the goal is unreachable.";
+      showStats(anim.closedSet.size, 0);
+      anim = null;
+      btnStart.disabled = false;
+      btnPause.disabled = true;
+      btnPause.textContent = "⏸ Pause";
+      return;
+    }
+    anim.phase = "path";
+    anim.idx = 0;
+    tick();
+  }
+
+  function finishPath() {
+    message.textContent = "✅ Optimal path found!";
+    showStats(anim.closedSet.size, anim.path.length - 1);
+    anim = null;
+    btnStart.disabled = false;
+    btnPause.disabled = true;
+    btnPause.textContent = "⏸ Pause";
+    draw();
+  }
+
+  function showStats(visited, length) {
+    document.getElementById("statVisited").textContent = visited;
+    document.getElementById("statLength").textContent = length;
+    document.getElementById("statTime").textContent = computeTime.toFixed(2) + " ms";
+  }
+
+  // ---------- Utility buttons ----------
+  document.getElementById("btnReset").addEventListener("click", () => {
+    stopAnimation();
+    resetStats();
+    draw();
+  });
+
+  document.getElementById("btnClearWalls").addEventListener("click", () => {
+    stopAnimation();
+    resetStats();
+    for (let r = 0; r < ROWS; r++) walls[r].fill(false);
+    draw();
+  });
+
+  document.getElementById("btnMaze").addEventListener("click", () => {
+    stopAnimation();
+    resetStats();
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        walls[r][c] = Math.random() < 0.28;
+      }
+    }
+    walls[start.r][start.c] = false;
+    walls[goal.r][goal.c] = false;
+    draw();
+  });
+
+  // ---------- Startup ----------
+  draw();
+})();
+</script>
+</body>
+</html>

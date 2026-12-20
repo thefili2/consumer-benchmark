@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gemma 4 26B — Local AI Benchmark Report — Consumer Bench</title>
+  <title>Gemma 4 26B · Benchmark Report · Consumer Bench</title>
   <meta name="description" content="Gemma 4 26B IQ3_XXS on an RTX 5060 Ti 16 GB: 83–91 tok/s at 128k context and 7.5/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/report-gemma4.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Consumer Bench">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Gemma 4 26B — Local AI Benchmark Report — Consumer Bench">
+  <meta property="og:title" content="Gemma 4 26B · Benchmark Report · Consumer Bench">
   <meta property="og:description" content="Gemma 4 26B IQ3_XXS on an RTX 5060 Ti 16 GB: 83–91 tok/s at 128k context and 7.5/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta property="og:url" content="https://consumerbenchmark.xyz/report-gemma4.html">
   <meta property="og:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware — an independent consumer benchmark for local coding models.">
+  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
   <meta property="article:published_time" content="2026-12-11T00:00:00+00:00">
   <meta property="article:modified_time" content="2026-12-18T00:00:00+00:00">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@filicodes">
-  <meta name="twitter:title" content="Gemma 4 26B — Local AI Benchmark Report — Consumer Bench">
+  <meta name="twitter:title" content="Gemma 4 26B · Benchmark Report · Consumer Bench">
   <meta name="twitter:description" content="Gemma 4 26B IQ3_XXS on an RTX 5060 Ti 16 GB: 83–91 tok/s at 128k context and 7.5/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
-  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware — an independent consumer benchmark for local coding models.">
+  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
   <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,24 +60,67 @@
 
     <h2>Overview</h2>
 
-    <p>Tested using the Unsloth <code>IQ3_XXS</code> quant inside Opencode CLI with a <b>128k context window</b> and an <b>8k reasoning budget</b>, Gemma 4 26B prioritizes raw generation speed while running under hybrid CPU/GPU offloading on a 16 GB GPU. Despite stumbling slightly on the first prompt, the model cleared the entire suite in a fraction of the time required by heavier models. It is the fastest 128k-context entry in the Consumer Benchmark so far.</p>
+    <p>Gemma 4 26B ran on the Unsloth <code>IQ3_XXS</code> quant inside Opencode CLI with a <b>128k context window</b> and an <b>8k reasoning budget</b>, under hybrid CPU/GPU offloading on a 16 GB GPU. It stumbled slightly on the first prompt but cleared the rest of the suite in a fraction of the time heavier models needed. It is the fastest 128k-context entry in the Consumer Benchmark so far.</p>
 
     <h2>Benchmark results</h2>
 
     <ul>
       <li><b>Overall score</b>: 7.5/9 (1.5/3 on Prompt 1, 3/3 on Prompt 2 and Prompt 3)</li>
-      <li><b>Prompt 1, Terminal Tetris</b>: <span class="num">2 min</span> · <span class="num">91 tok/s</span> — Built a playable ASCII Tetris game, though with rougher visual formatting and a few minor behavioral bugs.</li>
-      <li><b>Prompt 2, A* Pathfinding Visualizer</b>: <span class="num">51 sec</span> · <span class="num">88 tok/s</span> — Delivered a clean web UI featuring maze generation, Euclidean heuristic selection, speed controls, and visited-node metrics without issues.</li>
-      <li><b>Prompt 3</b>: <span class="num">35 sec</span> · <span class="num">83 tok/s</span> — Completed quickly with full marks.</li>
+      <li><b>Prompt 1, Terminal Tetris</b>: <span class="num">2 min</span> · <span class="num">91 tok/s</span>. Built a playable ASCII Tetris game, though with rougher visual formatting and a few minor behavioral bugs.</li>
+      <li><b>Prompt 2, A* Pathfinding Visualizer</b>: <span class="num">51 sec</span> · <span class="num">88 tok/s</span>. Delivered a clean web UI featuring maze generation, Euclidean heuristic selection, speed controls, and visited-node metrics without issues.</li>
+      <li><b>Prompt 3</b>: <span class="num">35 sec</span> · <span class="num">83 tok/s</span>. Completed quickly with full marks.</li>
     </ul>
 
     <h2>Hardware and memory</h2>
 
-    <p>With <b>GPU offload maxed out</b>, <b>Flash Attention</b> enabled, and <code>Q8_0</code> quantization applied to both K and V caches, the workload saturated all <span class="num">16/16</span> GB of VRAM while using <span class="num">28/32</span> GB of system RAM. Even with system memory offloading and a full <span class="num">128k</span> context window, throughput stayed consistently between <span class="num">83</span> and <span class="num">91 tok/s</span>, making the model feel snappy and responsive.</p>
+    <p>With <b>GPU offload maxed out</b>, <b>Flash Attention</b> enabled, and <code>Q8_0</code> quantization applied to both K and V caches, the workload saturated all <span class="num">16/16</span> GB of VRAM while using <span class="num">28/32</span> GB of system RAM. Even with system memory offloading and a full <span class="num">128k</span> context window, throughput stayed consistently between <span class="num">83</span> and <span class="num">91 tok/s</span>.</p>
 
     <h2>Verdict</h2>
 
-    <p>In our local AI benchmark, Gemma 4 26B (<code>IQ3_XXS</code>) delivers fast throughput for rapid, iterative CLI workflows on a 16 GB VRAM + 32 GB RAM rig, wrapping up tasks in seconds rather than minutes. It trades away a bit of precision on complex terminal-based visual logic, but remains a strong pick when responsiveness is the priority.</p>
+    <p>Gemma 4 26B (<code>IQ3_XXS</code>) delivers fast throughput for iterative CLI workflows on a 16 GB VRAM + 32 GB RAM rig, finishing tasks in seconds rather than minutes. It trades a bit of precision on complex terminal-based visual logic, but is a strong pick when responsiveness comes first.</p>
+
+    <h2>Model outputs</h2>
+
+    <p>Everything this run generated: screenshots of the two visual prompts and the full source of each file.</p>
+
+    <div class="output-gallery">
+      <figure class="output-shot">
+        <a href="assets/models/gemma4-26b/tetris.png" target="_blank" rel="noopener"><img src="assets/models/gemma4-26b/tetris.png" alt="Gemma 4 26B's Terminal Tetris running in a terminal" width="429" height="577" loading="lazy"></a>
+        <figcaption><b>Prompt 1 · Terminal Tetris</b>: output from this run</figcaption>
+      </figure>
+      <figure class="output-shot">
+        <a href="assets/models/gemma4-26b/astar.png" target="_blank" rel="noopener"><img src="assets/models/gemma4-26b/astar.png" alt="Gemma 4 26B's A* pathfinding visualizer in a browser, with a computed path on the grid" width="1298" height="889" loading="lazy"></a>
+        <figcaption><b>Prompt 2 · A* pathfinding visualizer</b>: the generated page, running</figcaption>
+      </figure>
+    </div>
+
+    <h3>Generated code</h3>
+
+    <div class="code-card output-code" data-src="assets/models/gemma4-26b/tetris_cli.py">
+      <div class="code-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span class="code-name">tetris_cli.py</span>
+        <span class="code-meta">Prompt 1</span>
+        <span class="code-actions">
+          <button type="button" class="copy-btn code-toggle" aria-expanded="false">Show code</button>
+          <a class="copy-btn dl-btn" href="assets/models/gemma4-26b/tetris_cli.py" download="tetris_cli.py">Download</a>
+        </span>
+      </div>
+      <pre hidden><code></code></pre>
+    </div>
+
+    <div class="code-card output-code" data-src="assets/models/gemma4-26b/astar.html">
+      <div class="code-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span class="code-name">astar.html</span>
+        <span class="code-meta">Prompt 2</span>
+        <span class="code-actions">
+          <button type="button" class="copy-btn code-toggle" aria-expanded="false">Show code</button>
+          <a class="copy-btn dl-btn" href="assets/models/gemma4-26b/astar.html" download="astar.html">Download</a>
+        </span>
+      </div>
+      <pre hidden><code></code></pre>
+    </div>
 
   </main>
 
@@ -91,6 +134,7 @@
     </div>
   </footer>
 
+  <script src="assets/outputs.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

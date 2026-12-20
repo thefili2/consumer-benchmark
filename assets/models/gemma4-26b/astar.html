@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A* Pathfinding Visualizer</title>
+    <style>
+        :root {
+            --cell-size: 30px;
+            --bg-color: #f0f2f5;
+            --wall-color: #34495e;
+            --start-color: #2ecc71;
+            --goal-color: #e74c3c;
+            --open-color: #82ccdd;
+            --closed-color: #60a3bc;
+            --path-color: #f1c40f;
+            --grid-border: #ccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            max-width: 1000px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        button {
+            padding: 8px 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #2980b9; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        button.secondary { background-color: #95a5a6; }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(30, var(--cell-size));
+            grid-template-rows: repeat(20, var(--cell-size));
+            gap: 1px;
+            background-color: var(--grid-border);
+            border: 2px solid var(--wall-color);
+            user-select: none;
+        }
+
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            background-color: white;
+            transition: background-color 0.1s ease;
+        }
+
+        .cell.wall { background-color: var(--wall-color); }
+        .cell.start { background-color: var(--start-color); border-radius: 50%; }
+        .cell.goal { background-color: var(--goal-color); border-radius: 20%; }
+        .cell.open { background-color: var(--open-color); }
+        .cell.closed { background-color: var(--closed-color); }
+        .cell.path { background-color: var(--path-color); animation: pathPop 0.3s ease; }
+
+        @keyframes pathPop {
+            0% { transform: scale(0.5); }
+            100% { transform: scale(1); }
+        }
+
+        #stats {
+            margin-top: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 30px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item { display: flex; flex-direction: column; align-items: center; }
+        .stat-value { font-weight: bold; font-size: 1.1rem; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Action</label>
+            <div style="display: flex; gap: 5px;">
+                <button id="startBtn">Start A*</button>
+                <button id="resetBtn" class="secondary">Reset Grid</button>
+                <button id="mazeBtn" class="secondary">Generate Maze</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Heuristic</label>
+            <select id="heuristic">
+                <option value="manhattan">Manhattan</option>
+                <option value="euclidean">Euclidean</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Speed</label>
+            <input type="range" id="speed" min="1" max="100" value="50">
+        </div>
+    </div>
+
+    <div id="grid"></div>
+
+    <div id="stats">
+        <div class="stat-item">
+            <span class="stat-label">Visited Nodes</span>
+            <span id="stat-visited" class="stat-value">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Path Length</span>
+            <span id="stat-length" class="stat-value">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Time</span>
+            <span id="stat-time" class="stat-value">0ms</span>
+        </div>
+    </div>
+
+    <script>
+        const ROWS = 20;
+        const COLS = 30;
+        const gridElement = document.getElementById('grid');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const mazeBtn = document.getElementById('mazeBtn');
+        const heuristicSelect = document.getElementById('heuristic');
+        const speedSlider = document.getElementById('speed');
+
+        const statVisited = document.getElementById('stat-visited');
+        const statLength = document.getElementById('stat-length');
+        const statTime = document.getElementById('stat-time');
+
+        let grid = [];
+        let startPos = { r: 5, c: 5 };
+        let goalPos = { r: 15, c: 25 };
+        let isRunning = false;
+        let isMouseDown = false;
+        let dragType = null; // 'wall', 'erase', 'start', 'goal'
+
+        // Initialize Grid
+        function initGrid() {
+            gridElement.innerHTML = '';
+            grid = [];
+            for (let r = 0; r < ROWS; r++) {
+                grid[r] = [];
+                for (let c = 0; c < COLS; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    
+                    cell.addEventListener('mousedown', (e) => handleMouseDown(e, r, c));
+                    cell.addEventListener('mouseenter', (e) => handleMouseEnter(e, r, c));
+                    
+                    gridElement.appendChild(cell);
+                    grid[r][c] = {
+                        r, c,
+                        isWall: false,
+                        element: cell
+                    };
+                }
+            }
+            window.addEventListener('mouseup', () => { isMouseDown = false; dragType = null; });
+            updateSpecialNodes();
+        }
+
+        function updateSpecialNodes() {
+            // Clear previous special classes
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    grid[r][c].element.classList.remove('start', 'goal', 'path', 'open', 'closed');
+                    if (grid[r][c].isWall) grid[r][c].element.classList.add('wall');
+                    else grid[r][c].element.classList.remove('wall');
+                }
+            }
+            // Set start and goal
+            grid[startPos.r][startPos.c].element.classList.add('start');
+            grid[goalPos.r][goalPos.c].element.classList.add('goal');
+        }
+
+        function handleMouseDown(e, r, c) {
+            if (isRunning) return;
+            isMouseDown = true;
+            if (r === startPos.r && c === startPos.c) {
+                dragType = 'start';
+            } else if (r === goalPos.r && c === goalPos.c) {
+                dragType = 'goal';
+            } else if (grid[r][c].isWall) {
+                dragType = 'erase';
+            } else {
+                dragType = 'wall';
+            }
+            processInteraction(r, c);
+        }
+
+        function handleMouseEnter(e, r, c) {
+            if (isMouseDown && !isRunning) {
+                processInteraction(r, c);
+            }
+        }
+
+        function processInteraction(r, c) {
+            if (dragType === 'start') {
+                if (grid[r][c].isWall || (r === goalPos.r && c === goalPos.c)) return;
+                startPos = { r, c };
+            } else if (dragType === 'goal') {
+                if (grid[r][c].isWall || (r === startPos.r && c === startPos.c)) return;
+                goalPos = { r, c };
+            } else if (dragType === 'wall') {
+                if (grid[r][c].isWall || (r === startPos.r && c === startPos.c) || (r === goalPos.r && c === goalPos.c)) return;
+                grid[r][c].isWall = true;
+            } else if (dragType === 'erase') {
+                grid[r][c].isWall = false;
+            }
+            updateSpecialNodes();
+        }
+
+        // A* Implementation
+        async function runAStar() {
+            if (isRunning) return;
+            isRunning = true;
+            startBtn.disabled = true;
+            mazeBtn.disabled = true;
+            resetBtn.disabled = true;
+
+            // Reset visual states but keep walls
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    grid[r][c].element.classList.remove('open', 'closed', 'path');
+                }
+            }
+
+            const startTime = performance.now();
+            const heuristicType = heuristicSelect.value;
+            const sleepTime = () => 101 - parseInt(speedSlider.value);
+
+            const heuristic = (a, b) => {
+                if (heuristicType === 'manhattan') {
+                    return Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
+                } else {
+                    return Math.sqrt(Math.pow(a.r - b.r, 2) + Math.pow(a.c - b.c, 2));
+                }
+            };
+
+            const openSet = [grid[startPos.r][startPos.c]];
+            const closedSet = new Set();
+            const cameFrom = new Map();
+            
+            const gScore = Array.from({ length: ROWS }, () => Array(COLS).fill(Infinity));
+            const fScore = Array.from({ length: ROWS }, () => Array(COLS).fill(Infinity));
+
+            gScore[startPos.r][startPos.c] = 0;
+            fScore[startPos.r][startPos.c] = heuristic(startPos, goalPos);
+
+            let visitedCount = 0;
+
+            while (openSet.length > 0) {
+                // Get node in openSet with lowest fScore
+                let currentIdx = 0;
+                for (let i = 1; i < openSet.length; i++) {
+                    if (fScore[openSet[i].r][openSet[i].c] < fScore[openSet[currentIdx].r][openSet[currentIdx].c]) {
+                        currentIdx = i;
+                    }
+                }
+
+                const current = openSet[currentIdx];
+
+                if (current.r === goalPos.r && current.c === goalPos.c) {
+                    // Reconstruct path
+                    const path = [];
+                    let temp = current;
+                    while (cameFrom.has(temp)) {
+                        path.push(temp);
+                        temp = cameFrom.get(temp);
+                    }
+                    
+                    // Draw path
+                    for (let node of path) {
+                        if (!(node.r === goalPos.r && node.c === goalPos.c)) {
+                             node.element.classList.add('path');
+                        }
+                    }
+
+                    const endTime = performance.now();
+                    statVisited.innerText = visitedCount;
+                    statLength.innerText = path.length;
+                    statTime.innerText = (endTime - startTime).toFixed(2) + 'ms';
+                    
+                    cleanup();
+                    return;
+                }
+
+                openSet.splice(currentIdx, 1);
+                closedSet.add(`${current.r},${current.c}`);
+                visitedCount++;
+
+                // Visualization
+                if (!(current.r === startPos.r && current.c === startPos.c)) {
+                    current.element.classList.add('closed');
+                }
+
+                const neighbors = [
+                    { r: current.r - 1, c: current.c },
+                    { r: current.r + 1, c: current.c },
+                    { r: current.r, c: current.c - 1 },
+                    { r: current.r, c: current.c + 1 }
+                ];
+
+                for (let neighbor of neighbors) {
+                    if (neighbor.r >= 0 && neighbor.r < ROWS && neighbor.c >= 0 && neighbor.c < COLS) {
+                        const neighborNode = grid[neighbor.r][neighbor.c];
+                        if (neighborNode.isWall || closedSet.has(`${neighbor.r},${neighbor.c}`)) continue;
+
+                        const tentativeGScore = gScore[current.r][current.c] + 1;
+
+                        if (tentativeGScore < gScore[neighbor.r][neighbor.c]) {
+                            cameFrom.set(neighborNode, current);
+                            gScore[neighbor.r][neighbor.c] = tentativeGScore;
+                            fScore[neighbor.r][neighbor.c] = tentativeGScore + heuristic(neighbor, goalPos);
+
+                            if (!openSet.find(n => n.r === neighbor.r && n.c === neighbor.c)) {
+                                openSet.push(neighborNode);
+                                if (!(neighbor.r === goalPos.r && neighbor.c === goalPos.c)) {
+                                    neighborNode.element.classList.add('open');
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (sleepTime() > 0) await new Promise(r => setTimeout(r, sleepTime()));
+            }
+
+            // No path found
+            alert("No path found!");
+            cleanup();
+            statVisited.innerText = visitedCount;
+            statLength.innerText = "0";
+            statTime.innerText = (performance.now() - startTime).toFixed(2) + 'ms';
+        }
+
+        function cleanup() {
+            isRunning = false;
+            startBtn.disabled = false;
+            mazeBtn.disabled = false;
+            resetBtn.disabled = false;
+        }
+
+        function generateMaze() {
+            if (isRunning) return;
+            // Reset grid first
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    grid[r][c].isWall = false;
+                }
+            }
+            // Random walls
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (Math.random() < 0.3) {
+                        // Don't place wall on start/goal
+                        if (!((r === startPos.r && c === startPos.c) || (r === goalPos.r && c === goalPos.c))) {
+                            grid[r][c].isWall = true;
+                        }
+                    }
+                }
+            }
+            updateSpecialNodes();
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', runAStar);
+        resetBtn.addEventListener('click', () => {
+            if (isRunning) return;
+            initGrid();
+            statVisited.innerText = '0';
+            statLength.innerText = '0';
+            statTime.innerText = '0ms';
+        });
+        mazeBtn.addEventListener('click', generateMaze);
+
+        // Start the app
+        initGrid();
+
+    </script>
+</body>
+</html>

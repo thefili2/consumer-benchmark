@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muse Glimmer 1.5 30B · Benchmark Report · Consumer Bench</title>
+  <meta name="description" content="Muse Glimmer 1.5 30B UD-Q3_K_XL on an RTX 5060 Ti 16 GB: 15–20 tok/s and a perfect 9/9 on the Consumer Benchmark coding prompts. Full report.">
+  <meta name="theme-color" content="#07080d">
+  <link rel="canonical" href="https://consumerbenchmark.xyz/report-muse-glimmer.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Consumer Bench">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Muse Glimmer 1.5 30B · Benchmark Report · Consumer Bench">
+  <meta property="og:description" content="Muse Glimmer 1.5 30B UD-Q3_K_XL on an RTX 5060 Ti 16 GB: 15–20 tok/s and a perfect 9/9 on the Consumer Benchmark coding prompts. Full report.">
+  <meta property="og:url" content="https://consumerbenchmark.xyz/report-muse-glimmer.html">
+  <meta property="og:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
+  <meta property="article:published_time" content="2026-12-20T00:00:00+00:00">
+  <meta property="article:modified_time" content="2026-12-20T00:00:00+00:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@filicodes">
+  <meta name="twitter:title" content="Muse Glimmer 1.5 30B · Benchmark Report · Consumer Bench">
+  <meta name="twitter:description" content="Muse Glimmer 1.5 30B UD-Q3_K_XL on an RTX 5060 Ti 16 GB: 15–20 tok/s and a perfect 9/9 on the Consumer Benchmark coding prompts. Full report.">
+  <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
+  <script src="assets/seo.js" defer></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo-link" href="index.html">
+        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="benchmarks.html" class="active">Benchmarks</a>
+        <a href="the-rig.html">The Rig</a>
+        <a href="prompts.html">Prompts</a>
+        <a href="more-about.html">More about the project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article">
+
+    <div class="article-meta">
+      <span>Published Dec 20, 2026</span>
+      <span>Consumer Bench Team</span>
+    </div>
+
+    <h1>Muse Glimmer 1.5 30B</h1>
+    <p class="lead"><code>UD-Q3_K_XL</code> · <a href="the-rig.html">The rig</a></p>
+
+    <hr class="divider">
+
+    <h2>Overview</h2>
+
+    <p>Muse Glimmer 1.5 30B ran on the Unsloth <code>UD-Q3_K_XL</code> quant through LM Studio, driven by Opencode with a <b>128k context window</b>. It was the slowest model in the Consumer Benchmark so far at <span class="num">15–20 tok/s</span>, but it finished with a clean sheet: 9/9 across all three prompts, and the tester rated its Tetris output perfect in both graphics and usability.</p>
+
+    <h2>Benchmark results</h2>
+
+    <ul>
+      <li><b>Overall score</b>: 9/9 (3/3 on Prompt 1, Prompt 2 and Prompt 3)</li>
+      <li><b>Prompt 1, Terminal Tetris</b>: <span class="num">25 min</span> · <span class="num">20 tok/s</span> · 3/3. Passed every check.</li>
+      <li><b>Prompt 2, A* Pathfinding Visualizer</b>: <span class="num">16 min</span> · <span class="num">15 tok/s</span> · 3/3. Perfect in both graphics and usability, per the tester.</li>
+      <li><b>Prompt 3</b>: <span class="num">41 s</span> · <span class="num">15 tok/s</span> · 3/3. All four test cases correct.</li>
+    </ul>
+
+    <h2>Setup</h2>
+
+    <ul>
+      <li><b>Quantization</b>: Unsloth <code>UD-Q3_K_XL</code></li>
+      <li><b>Context window</b>: <span class="num">128k</span></li>
+      <li><b>Harness</b>: Opencode (LM Studio)</li>
+      <li><b>Sampling</b>: temperature 1.0, top-p 0.95, top-k 64</li>
+    </ul>
+
+    <h2>Hardware and memory</h2>
+
+    <p>The run used <span class="num">16/16</span> GB of VRAM and <span class="num">27/32</span> GB of system RAM, similar memory pressure to the other heavy runs on the rig. The low throughput therefore looks like a property of the model rather than the hardware.</p>
+
+    <h2>Verdict</h2>
+
+    <p>Muse Glimmer 1.5 30B is the accuracy-first pick of this benchmark. It matched Qwen 4 35B's perfect 9/9 and, per the tester, produced the most polished visual output of any run. At <span class="num">15–20 tok/s</span> it's also the slowest model tested here: fine for tasks you can leave running, slow for interactive use.</p>
+
+    <h2>Model outputs</h2>
+
+    <p>Everything this run generated: screenshots of the two visual prompts, the full source of each file, and the run notes.</p>
+
+    <div class="output-gallery">
+      <figure class="output-shot">
+        <a href="assets/models/muse-glimmer/tetris.png" target="_blank" rel="noopener"><img src="assets/models/muse-glimmer/tetris.png" alt="Muse Glimmer 1.5 30B's Terminal Tetris running in a terminal" width="388" height="373" loading="lazy"></a>
+        <figcaption><b>Prompt 1 · Terminal Tetris</b>: output from this run</figcaption>
+      </figure>
+      <figure class="output-shot">
+        <a href="assets/models/muse-glimmer/astar.png" target="_blank" rel="noopener"><img src="assets/models/muse-glimmer/astar.png" alt="Muse Glimmer 1.5 30B's A* pathfinding visualizer in a browser, with a computed path on the grid" width="1907" height="942" loading="lazy"></a>
+        <figcaption><b>Prompt 2 · A* pathfinding visualizer</b>: the generated page, running</figcaption>
+      </figure>
+    </div>
+
+    <h3>Generated code</h3>
+
+    <div class="code-card output-code" data-src="assets/models/muse-glimmer/tetris.py">
+      <div class="code-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span class="code-name">tetris.py</span>
+        <span class="code-meta">Prompt 1</span>
+        <span class="code-actions">
+          <button type="button" class="copy-btn code-toggle" aria-expanded="false">Show code</button>
+          <a class="copy-btn dl-btn" href="assets/models/muse-glimmer/tetris.py" download="tetris.py">Download</a>
+        </span>
+      </div>
+      <pre hidden><code></code></pre>
+    </div>
+
+    <div class="code-card output-code" data-src="assets/models/muse-glimmer/astar.html">
+      <div class="code-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span class="code-name">astar.html</span>
+        <span class="code-meta">Prompt 2</span>
+        <span class="code-actions">
+          <button type="button" class="copy-btn code-toggle" aria-expanded="false">Show code</button>
+          <a class="copy-btn dl-btn" href="assets/models/muse-glimmer/astar.html" download="astar.html">Download</a>
+        </span>
+      </div>
+      <pre hidden><code></code></pre>
+    </div>
+
+    <details class="run-notes">
+      <summary>Run notes</summary>
+      <div class="notes-body">
+        <ul>
+          <li><b>Quant</b>: Unsloth <code>UD-Q3_K_XL</code> · <b>Context</b>: 128k</li>
+          <li><b>Harness</b>: Opencode (LM Studio)</li>
+          <li><b>Memory</b>: 27/32 GB RAM · 16/16 GB VRAM</li>
+          <li><b>Sampling</b>: temperature 1.0, top-p 0.95, top-k 64</li>
+          <li><b>Prompt 1</b>: 25 min · 20 tok/s · 3/3</li>
+          <li><b>Prompt 2</b>: 16 min · 15 tok/s · 3/3. Absolutely perfect, both graphics and usability.</li>
+          <li><b>Prompt 3</b>: 41 s · 15 tok/s · 3/3. All correct.</li>
+        </ul>
+      </div>
+    </details>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Consumer Bench ©</span>
+      <span class="sep">·</span>
+      <a href="https://github.com/thefili2" target="_blank" rel="noopener">GitHub</a>
+      <span class="sep">·</span>
+      <a href="https://x.com/filicodes" target="_blank" rel="noopener">X</a>
+    </div>
+  </footer>
+
+  <script src="assets/outputs.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Muse Glimmer 1.5 30B on a 16 GB GPU: 15–20 tok/s and a perfect 9/9 in the Consumer Benchmark.",
+    "description": "Muse Glimmer 1.5 30B UD-Q3_K_XL on an RTX 5060 Ti 16 GB: 15–20 tok/s and a perfect 9/9 on the Consumer Benchmark coding prompts.",
+    "dateModified": "2026-12-20",
+    "datePublished": "2026-12-20",
+    "inLanguage": "en",
+    "mainEntityOfPage": "https://consumerbenchmark.xyz/report-muse-glimmer.html",
+    "author": {"@type": "Organization", "name": "Consumer Bench"},
+    "publisher": {"@type": "Organization", "name": "Consumer Bench", "url": "https://consumerbenchmark.xyz/"},
+    "isPartOf": {"@type": "WebSite", "name": "Consumer Bench", "url": "https://consumerbenchmark.xyz/"},
+    "about": {"@type": "Thing", "name": "Muse Glimmer 1.5 30B"}
+  }
+  </script>
+
+</body>
+</html>

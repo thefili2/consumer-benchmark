@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A* Pathfinding Visualizer</title>
+<style>
+  :root {
+    --bg: #14151f;
+    --panel: #1e2030;
+    --border: #2e3147;
+    --text: #e6e8f2;
+    --muted: #9aa0b8;
+    --accent: #5b8cff;
+    --start: #2ecc71;
+    --goal: #e74c3c;
+    --open: #4f7cff;
+    --closed: #b0553a;
+    --path: #ffd166;
+    --wall: #3a3d52;
+    --empty: #191b28;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  h1 { font-size: 20px; font-weight: 600; margin: 4px 0 12px; letter-spacing: .3px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    width: 100%;
+    max-width: 920px;
+  }
+  .toolbar label { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  button, select {
+    background: #262a40;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  button:hover { background: #303554; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { background: #6f99ff; }
+  button.danger { background: #7a3040; border-color: #8f3a4c; }
+  button.danger:hover { background: #8f3a4c; }
+  select { padding: 7px 8px; }
+  input[type=range] { accent-color: var(--accent); width: 130px; }
+  .speed-val { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .wrap { position: relative; }
+  canvas {
+    display: block;
+    background: var(--empty);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    touch-action: none;
+    max-width: 100%;
+    height: auto;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .chip { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    min-height: 44px;
+    align-items: center;
+  }
+  .stats b { font-variant-numeric: tabular-nums; }
+  .stats .muted { color: var(--muted); }
+  #status { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 18px; }
+  #status.err { color: var(--goal); }
+</style>
+</head>
+<body>
+  <h1>A* Pathfinding Visualizer</h1>
+
+  <div class="toolbar">
+    <button id="btnStart" class="primary">&#9654; Start</button>
+    <button id="btnMaze">Generate Random Maze</button>
+    <button id="btnClear" class="danger">Clear Walls</button>
+    <label>Heuristic
+      <select id="heuristic">
+        <option value="manhattan" selected>Manhattan</option>
+        <option value="euclidean">Euclidean</option>
+      </select>
+    </label>
+    <label>Speed
+      <input type="range" id="speed" min="1" max="100" value="60">
+      <span class="speed-val" id="speedVal">60</span>
+    </label>
+  </div>
+
+  <div class="wrap">
+    <canvas id="canvas" width="900" height="600"></canvas>
+  </div>
+
+  <div class="legend">
+    <span><i class="chip" style="background:var(--start)"></i>Start</span>
+    <span><i class="chip" style="background:var(--goal)"></i>Goal</span>
+    <span><i class="chip" style="background:var(--wall)"></i>Wall</span>
+    <span><i class="chip" style="background:var(--open)"></i>Open set (queued)</span>
+    <span><i class="chip" style="background:var(--closed)"></i>Closed set (explored)</span>
+    <span><i class="chip" style="background:var(--path)"></i>Optimal path</span>
+  </div>
+
+  <div class="stats" id="stats"><span class="muted">Draw walls by dragging, drag S/G to move them, then press Start.</span></div>
+  <div id="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const COLS = 30, ROWS = 20, CELL = 30;
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const EMPTY = 0, WALL = 1;
+  const grid = new Uint8Array(COLS * ROWS);
+  let start = { r: 2, c: 2 };
+  let goal  = { r: ROWS - 3, c: COLS - 3 };
+
+  // ---- controls ----
+  const btnStart  = document.getElementById("btnStart");
+  const btnMaze   = document.getElementById("btnMaze");
+  const btnClear  = document.getElementById("btnClear");
+  const heuristicSel = document.getElementById("heuristic");
+  const speedSlider = document.getElementById("speed");
+  const speedVal  = document.getElementById("speedVal");
+  const statsEl   = document.getElementById("stats");
+  const statusEl  = document.getElementById("status");
+
+  // ---- search state ----
+  // phase: idle | search | path | done
+  let phase = "idle";
+  let steps = [];          // recorded algorithm events
+  let stepIdx = 0;
+  let openSet = new Uint8Array(COLS * ROWS);
+  let closedSet = new Uint8Array(COLS * ROWS);
+  let path = [];           // cells from start to goal
+  let pathShown = 0;       // how many path cells revealed
+  let playTimer = null;
+  let finalStats = null;   // {visited, pathLen, timeMs, found}
+
+  const idx = (r, c) => r * COLS + c;
+  const inBounds = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS;
+
+  // ------------------------------------------------------------------
+  // Heuristics
+  // ------------------------------------------------------------------
+  function makeHeuristic() {
+    const type = heuristicSel.value;
+    if (type === "euclidean") {
+      return (r, c) => {
+        const dr = r - goal.r, dc = c - goal.c;
+        return Math.sqrt(dr * dr + dc * dc);
+      };
+    }
+    return (r, c) => Math.abs(r - goal.r) + Math.abs(c - goal.c);
+  }
+
+  // ------------------------------------------------------------------
+  // Minimal binary min-heap keyed on f (ties broken by smaller h)
+  // ------------------------------------------------------------------
+  class MinHeap {
+    constructor() { this.k = []; this.v = []; }
+    get size() { return this.k.length; }
+    push(key, key2, val) {
+      this.k.push(key); this.v.push(val);
+      this.k2 = this.k2 || []; this.k2.push(key2);
+      let i = this.k.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (this.less(i, p)) { this.swap(i, p); i = p; } else break;
+      }
+    }
+    less(i, j) { return this.k[i] < this.k[j] || (this.k[i] === this.k[j] && this.k2[i] < this.k2[j]); }
+    swap(i, j) {
+      [this.k[i], this.k[j]] = [this.k[j], this.k[i]];
+      [this.k2[i], this.k2[j]] = [this.k2[j], this.k2[i]];
+      [this.v[i], this.v[j]] = [this.v[j], this.v[i]];
+    }
+    pop() {
+      const top = this.v[0];
+      const lk = this.k.pop(), lk2 = this.k2.pop(), lv = this.v.pop();
+      if (this.k.length) {
+        this.k.push(lk); this.k2.push(lk2); this.v.push(lv);
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1, r = l + 1;
+          let m = i;
+          if (l < this.k.length && this.less(l, m)) m = l;
+          if (r < this.k.length && this.less(r, m)) m = r;
+          if (m === i) break;
+          this.swap(i, m); i = m;
+        }
+      }
+      return top;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // A* — runs instantly, recording every event for step-by-step playback
+  // ------------------------------------------------------------------
+  function runAStar() {
+    const h = makeHeuristic();
+    const N = COLS * ROWS;
+    const gScore = new Float64Array(N).fill(Infinity);
+    const cameFrom = new Int32Array(N).fill(-1);
+    const recorded = new Uint8Array(N); // open/updated already announced
+    const closed = new Uint8Array(N);   // local: playback replays into the display sets
+    const s = idx(start.r, start.c), t = idx(goal.r, goal.c);
+    const events = [];
+    const heap = new MinHeap();
+
+    gScore[s] = 0;
+    events.push({ type: "open", i: s });
+    recorded[s] = 1;
+    heap.push(h(start.r, start.c), h(start.r, start.c), s);
+
+    let visited = 0;
+    const t0 = performance.now();
+
+    while (heap.size) {
+      const cur = heap.pop();
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      visited++;
+      events.push({ type: "close", i: cur });
+
+      if (cur === t) {
+        const p = [];
+        for (let n = t; n !== -1; n = cameFrom[n]) p.push(n);
+        p.reverse();
+        const elapsed = performance.now() - t0;
+        return { found: true, path: p, visited, timeMs: elapsed, events };
+      }
+
+      const cr = Math.floor(cur / COLS), cc = cur % COLS;
+      for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nr = cr + dr, nc = cc + dc;
+        if (!inBounds(nr, nc)) continue;
+        const ni = idx(nr, nc);
+        if (grid[ni] === WALL || closed[ni]) continue;
+        const tentative = gScore[cur] + 1;
+        if (tentative < gScore[ni]) {
+          gScore[ni] = tentative;
+          cameFrom[ni] = cur;
+          const hv = h(nr, nc);
+          if (!recorded[ni]) {
+            recorded[ni] = 1;
+            events.push({ type: "open", i: ni });
+          }
+          heap.push(tentative + hv, hv, ni);
+        }
+      }
+    }
+    return { found: false, path: [], visited, timeMs: performance.now() - t0, events };
+  }
+
+  // ------------------------------------------------------------------
+  // Playback
+  // ------------------------------------------------------------------
+  function clearSearchState() {
+    stopTimer();
+    openSet.fill(0);
+    closedSet.fill(0);
+    path = [];
+    pathShown = 0;
+    steps = [];
+    stepIdx = 0;
+    finalStats = null;
+  }
+
+  function stopTimer() {
+    if (playTimer !== null) { clearTimeout(playTimer); playTimer = null; }
+  }
+
+  function startSearch() {
+    clearSearchState();
+    statusEl.textContent = "";
+    statusEl.classList.remove("err");
+
+    const result = runAStar();
+    steps = result.events;
+    finalStats = { visited: result.visited, pathLen: result.found ? result.path.length - 1 : null, timeMs: result.timeMs, found: result.found };
+
+    phase = "search";
+    // apply the initial "open" events that happened before any pop
+    btnStart.textContent = "Restart";
+    btnStart.classList.remove("primary");
+    scheduleTick();
+  }
+
+  function tickInterval() {
+    const s = +speedSlider.value;         // 1..100
+    return Math.max(4, 215 - s * 2.1);    // ~210ms down to ~4ms per step
+  }
+
+  function scheduleTick() {
+    stopTimer();
+    playTimer = setTimeout(tick, tickInterval());
+  }
+
+  function tick() {
+    if (phase === "search") {
+      // process as many recorded steps as fit this tick (speed scales steps/tick too)
+      const s = +speedSlider.value;
+      const burst = s > 70 ? 2 : 1;
+      let did = 0;
+      while (stepIdx < steps.length && did < burst) {
+        const ev = steps[stepIdx++];
+        if (ev.type === "open") openSet[ev.i] = 1;
+        else { openSet[ev.i] = 0; closedSet[ev.i] = 1; }
+        did++;
+      }
+      render();
+      if (stepIdx >= steps.length) {
+        if (finalStats.found) {
+          phase = "path";
+          scheduleTick();
+        } else finish(false);
+        return;
+      }
+      scheduleTick();
+    } else if (phase === "path") {
+      const burst = +speedSlider.value > 70 ? 2 : 1;
+      pathShown = Math.min(path.length, pathShown + burst);
+      render();
+      if (pathShown >= path.length) finish(true);
+      else scheduleTick();
+    }
+  }
+
+  function finish(found) {
+    phase = "done";
+    stopTimer();
+    btnStart.textContent = "▶ Start";
+    btnStart.classList.add("primary");
+    if (!found) {
+      statusEl.textContent = "No path found — the goal is unreachable.";
+      statusEl.classList.add("err");
+    }
+    showStats();
+  }
+
+  function showStats() {
+    if (!finalStats) return;
+    if (!finalStats.found) {
+      statsEl.innerHTML =
+        `<span class="muted">Visited nodes: <b>${finalStats.visited}</b></span>` +
+        `<span class="muted">Path: <b>none</b></span>` +
+        `<span class="muted">Time: <b>${finalStats.timeMs.toFixed(3)} ms</b></span>`;
+      return;
+    }
+    statsEl.innerHTML =
+      `<span class="muted">Visited nodes: <b>${finalStats.visited}</b></span>` +
+      `<span class="muted">Path length: <b>${finalStats.pathLen}</b> moves (${path.length} cells)</span>` +
+      `<span class="muted">Computation time: <b>${finalStats.timeMs.toFixed(3)} ms</b></span>`;
+  }
+
+  // ------------------------------------------------------------------
+  // Rendering
+  // ------------------------------------------------------------------
+  const css = getComputedStyle(document.documentElement);
+  const color = name => css.getPropertyValue(name).trim();
+  const C = {
+    empty: color("--empty"), wall: color("--wall"),
+    open: color("--open"), closed: color("--closed"), path: color("--path"),
+    start: color("--start"), goal: color("--goal"), border: color("--border"),
+  };
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const s = idx(start.r, start.c), g = idx(goal.r, goal.c);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const i = idx(r, c);
+        let fill = C.empty;
+        if (grid[i] === WALL) fill = C.wall;
+        else if (closedSet[i]) fill = C.closed;
+        else if (openSet[i]) fill = C.open;
+        ctx.fillStyle = fill;
+        ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+      }
+    }
+
+    // path (revealed portion)
+    for (let k = 0; k < pathShown; k++) {
+      const i = path[k];
+      const r = Math.floor(i / COLS), c = i % COLS;
+      ctx.fillStyle = C.path;
+      ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+    }
+
+    // grid lines
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let c = 0; c <= COLS; c++) { ctx.moveTo(c * CELL + .5, 0); ctx.lineTo(c * CELL + .5, ROWS * CELL); }
+    for (let r = 0; r <= ROWS; r++) { ctx.moveTo(0, r * CELL + .5); ctx.lineTo(COLS * CELL, r * CELL + .5); }
+    ctx.stroke();
+
+    drawEndpoint(start, C.start, "S");
+    drawEndpoint(goal, C.goal, "G");
+  }
+
+  function drawEndpoint(p, fill, label) {
+    const cx = p.c * CELL + CELL / 2, cy = p.r * CELL + CELL / 2;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(cx, cy, CELL * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 14px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, cy + 1);
+  }
+
+  // ------------------------------------------------------------------
+  // Mouse / pointer interaction
+  // ------------------------------------------------------------------
+  let dragMode = null; // 'draw' | 'erase' | 'start' | 'goal'
+  let pointerDown = false;
+
+  function cellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
+    if (!inBounds(r, c)) return null;
+    return { r, c };
+  }
+
+  function endpointAt(r, c) {
+    if (r === start.r && c === start.c) return "start";
+    if (r === goal.r && c === goal.c) return "goal";
+    return null;
+  }
+
+  function applyDrag(r, c) {
+    if (phase === "search" || phase === "path") return; // no editing mid-run
+    if (dragMode === "start" || dragMode === "goal") {
+      const p = dragMode === "start" ? start : goal;
+      const other = dragMode === "start" ? goal : start;
+      if (grid[idx(r, c)] === WALL) return;
+      if (r === other.r && c === other.c) return;
+      p.r = r; p.c = c;
+      resetVisualization();
+      render();
+      return;
+    }
+    const i = idx(r, c);
+    if (i === idx(start.r, start.c) || i === idx(goal.r, goal.c)) return;
+    const target = dragMode === "draw" ? WALL : EMPTY;
+    if (grid[i] !== target) {
+      grid[i] = target;
+      resetVisualization();
+      render();
+    }
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    pointerDown = true;
+    canvas.setPointerCapture(e.pointerId);
+    const ep = endpointAt(cell.r, cell.c);
+    if (ep) dragMode = ep;
+    else if (grid[idx(cell.r, cell.c)] === WALL) dragMode = "erase";
+    else dragMode = "draw";
+    applyDrag(cell.r, cell.c);
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!pointerDown) return;
+    const cell = cellFromEvent(e);
+    if (cell) applyDrag(cell.r, cell.c);
+  });
+
+  const endDrag = () => { pointerDown = false; dragMode = null; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // ------------------------------------------------------------------
+  // Buttons
+  // ------------------------------------------------------------------
+  function resetVisualization() {
+    clearSearchState();
+    phase = "idle";
+    statusEl.textContent = "";
+    statusEl.classList.remove("err");
+    btnStart.textContent = "▶ Start";
+    btnStart.classList.add("primary");
+    if (!finalStatsKept) statsEl.innerHTML =
+      `<span class="muted">Draw walls by dragging, drag S/G to move them, then press Start.</span>`;
+  }
+  let finalStatsKept = false;
+
+  btnStart.addEventListener("click", () => {
+    finalStatsKept = true;
+    startSearch();
+  });
+
+  btnClear.addEventListener("click", () => {
+    grid.fill(EMPTY);
+    finalStatsKept = false;
+    resetVisualization();
+    render();
+  });
+
+  btnMaze.addEventListener("click", () => {
+    grid.fill(WALL);
+    // randomized DFS (recursive backtracker) on odd-indexed cells → 15×10 maze
+    const stack = [];
+    const carve = (r, c) => { grid[idx(r, c)] = EMPTY; };
+    const startR = 1, startC = 1;
+    carve(startR, startC);
+    stack.push([startR, startC]);
+    while (stack.length) {
+      const [r, c] = stack[stack.length - 1];
+      const neighbors = [];
+      for (const [dr, dc] of [[2,0],[-2,0],[0,2],[0,-2]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr > 0 && nr < ROWS && nc > 0 && nc < COLS && grid[idx(nr, nc)] === WALL)
+          neighbors.push([nr, nc, dr, dc]);
+      }
+      if (!neighbors.length) { stack.pop(); continue; }
+      const [nr, nc, dr, dc] = neighbors[Math.floor(Math.random() * neighbors.length)];
+      carve(r + dr / 2, c + dc / 2);
+      carve(nr, nc);
+      stack.push([nr, nc]);
+    }
+    // place endpoints on passages, clear a small area around them
+    start.r = 1; start.c = 1;
+    goal.r = ROWS - 3; goal.c = COLS - 3; // 17, 27 — odd/odd passage
+    grid[idx(start.r, start.c)] = EMPTY;
+    grid[idx(goal.r, goal.c)] = EMPTY;
+    finalStatsKept = false;
+    resetVisualization();
+    render();
+  });
+
+  heuristicSel.addEventListener("change", () => {
+    if (phase !== "idle") { resetVisualization(); }
+    render();
+  });
+
+  speedSlider.addEventListener("input", () => { speedVal.textContent = speedSlider.value; });
+
+  // ------------------------------------------------------------------
+  render();
+})();
+</script>
+</body>
+</html>

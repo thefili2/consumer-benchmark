@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Rig — Consumer Benchmark Hardware — Consumer Bench</title>
-  <meta name="description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4 — the reference rig for every local AI benchmark run.">
+  <title>The Rig · Consumer Benchmark Hardware</title>
+  <meta name="description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4, the reference rig for every local AI benchmark run.">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/the-rig.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Consumer Bench">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="The Rig — Consumer Benchmark Hardware — Consumer Bench">
-  <meta property="og:description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4 — the reference rig for every local AI benchmark run.">
+  <meta property="og:title" content="The Rig · Consumer Benchmark Hardware">
+  <meta property="og:description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4, the reference rig for every local AI benchmark run.">
   <meta property="og:url" content="https://consumerbenchmark.xyz/the-rig.html">
   <meta property="og:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware — an independent consumer benchmark for local coding models.">
+  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
   <meta property="article:published_time" content="2026-12-11T00:00:00+00:00">
   <meta property="article:modified_time" content="2026-12-18T00:00:00+00:00">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@filicodes">
-  <meta name="twitter:title" content="The Rig — Consumer Benchmark Hardware — Consumer Bench">
-  <meta name="twitter:description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4 — the reference rig for every local AI benchmark run.">
+  <meta name="twitter:title" content="The Rig · Consumer Benchmark Hardware">
+  <meta name="twitter:description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4, the reference rig for every local AI benchmark run.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
-  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware — an independent consumer benchmark for local coding models.">
+  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
   <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -57,15 +57,40 @@
 
     <hr class="divider">
 
-    <p>Every Consumer Benchmark run uses the same realistic mid-range gaming PC rather than an enterprise workstation. That fixed rig keeps our local AI benchmark results comparable across models and quants:</p>
+    <p>Every Consumer Benchmark run uses the same realistic mid-range gaming PC rather than an enterprise workstation. That fixed rig keeps results comparable across models and quants, and honest about what a 16 GB GPU can really do.</p>
 
     <h2>Reference hardware</h2>
 
-    <ul>
-      <li><b>GPU:</b> NVIDIA GeForce RTX 5060 Ti 16 GB (OC Edition)</li>
-      <li><b>CPU:</b> AMD Ryzen 7 5800X</li>
-      <li><b>RAM:</b> 32 GB DDR4</li>
-    </ul>
+    <div class="rig-grid">
+      <div class="rig-card">
+        <span class="rig-part">GPU</span>
+        <span class="rig-name">NVIDIA GeForce RTX 5060 Ti</span>
+        <span class="rig-detail">
+          <span>16 GB GDDR7, OC Edition</span>
+          <span>The binding constraint for every run</span>
+        </span>
+      </div>
+      <div class="rig-card">
+        <span class="rig-part">CPU</span>
+        <span class="rig-name">AMD Ryzen 7 5800X</span>
+        <span class="rig-detail">
+          <span>8 cores, 16 threads</span>
+          <span>Carries prompt processing and offloaded layers</span>
+        </span>
+      </div>
+      <div class="rig-card">
+        <span class="rig-part">Memory</span>
+        <span class="rig-name">32 GB DDR4</span>
+        <span class="rig-detail">
+          <span>System memory</span>
+          <span>Where models spill once VRAM fills up</span>
+        </span>
+      </div>
+    </div>
+
+    <p>With 16 GB of VRAM, larger models don't fit on the GPU alone. They offload into system RAM over DDR4, the same trade-off most people running local AI at home hit. Every benchmark report records how much VRAM and RAM the run used.</p>
+
+    <p>See what the rig produced in the <a href="benchmarks.html">benchmark results</a>, or read <a href="prompts.html">the prompts</a> every model runs.</p>
 
   </main>
 

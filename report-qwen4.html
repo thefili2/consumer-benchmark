@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qwen 4 35B — Local AI Benchmark Report — Consumer Bench</title>
+  <title>Qwen 4 35B · Benchmark Report · Consumer Bench</title>
   <meta name="description" content="Qwen 4 35B IQ3_XXS on an RTX 5060 Ti 16 GB: 14–27 tok/s with CPU offloading and 9/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta name="theme-color" content="#07080d">
   <link rel="canonical" href="https://consumerbenchmark.xyz/report-qwen4.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Consumer Bench">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Qwen 4 35B — Local AI Benchmark Report — Consumer Bench">
+  <meta property="og:title" content="Qwen 4 35B · Benchmark Report · Consumer Bench">
   <meta property="og:description" content="Qwen 4 35B IQ3_XXS on an RTX 5060 Ti 16 GB: 14–27 tok/s with CPU offloading and 9/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta property="og:url" content="https://consumerbenchmark.xyz/report-qwen4.html">
   <meta property="og:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware — an independent consumer benchmark for local coding models.">
+  <meta property="og:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
   <meta property="article:published_time" content="2026-12-11T00:00:00+00:00">
   <meta property="article:modified_time" content="2026-12-18T00:00:00+00:00">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@filicodes">
-  <meta name="twitter:title" content="Qwen 4 35B — Local AI Benchmark Report — Consumer Bench">
+  <meta name="twitter:title" content="Qwen 4 35B · Benchmark Report · Consumer Bench">
   <meta name="twitter:description" content="Qwen 4 35B IQ3_XXS on an RTX 5060 Ti 16 GB: 14–27 tok/s with CPU offloading and 9/9 accuracy on the Consumer Benchmark coding prompts. Full report.">
   <meta name="twitter:image" content="https://consumerbenchmark.xyz/assets/og-image.png">
-  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware — an independent consumer benchmark for local coding models.">
+  <meta name="twitter:image:alt" content="Consumer Bench social card: how local AI models run on ordinary hardware, an independent consumer benchmark for local coding models.">
   <script src="assets/seo.js" defer></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="preload" href="assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,24 +60,86 @@
 
     <h2>Overview</h2>
 
-    <p>Running a 35B-parameter model locally on a 16 GB GPU requires aggressive quantization and hybrid CPU/GPU offloading. Using the <b>ISTA LABS</b> <code>IQ3_XXS</code> quant inside Opencode CLI with a <b>64k context window</b> and <b>16k reasoning budget</b>, Qwen 4 35B scored 9/9 on all three Consumer Benchmark agentic coding prompts, showing that heavy quantization doesn't automatically break complex logic or tool use.</p>
+    <p>Running a 35B-parameter model locally on a 16 GB GPU requires aggressive quantization and hybrid CPU/GPU offloading. Using the <b>ISTA LABS</b> <code>IQ3_XXS</code> quant inside Opencode CLI with a <b>64k context window</b> and <b>16k reasoning budget</b>, Qwen 4 35B scored 9/9 on all three Consumer Benchmark agentic coding prompts. Heavy quantization didn't automatically break complex logic or tool use here.</p>
 
     <h2>Benchmark results</h2>
 
     <ul>
       <li><b>Overall score</b>: 9/9 (3/3 on Prompt 1, Prompt 2 and Prompt 3)</li>
-      <li><b>Prompt 1, Terminal Tetris</b>: <span class="num">13 min</span> · <span class="num">27 tok/s</span> — Built a playable ASCII Tetris clone with score/line tracking, next-piece preview, and full keyboard controls.</li>
-      <li><b>Prompt 2, A* Pathfinding Visualizer</b>: <span class="num">9 min</span> · <span class="num">14 tok/s</span> — Generated an interactive web UI supporting obstacle drawing, draggable start/goal nodes, maze generation, and heuristic selection.</li>
-      <li><b>Prompt 3</b>: <span class="num">1 min</span> · <span class="num">23 tok/s</span> — Completed accurately with fast turnaround.</li>
+      <li><b>Prompt 1, Terminal Tetris</b>: <span class="num">13 min</span> · <span class="num">27 tok/s</span>. Built a playable ASCII Tetris clone with score/line tracking, next-piece preview, and full keyboard controls.</li>
+      <li><b>Prompt 2, A* Pathfinding Visualizer</b>: <span class="num">9 min</span> · <span class="num">14 tok/s</span>. Generated an interactive web UI supporting obstacle drawing, draggable start/goal nodes, maze generation, and heuristic selection.</li>
+      <li><b>Prompt 3</b>: <span class="num">1 min</span> · <span class="num">23 tok/s</span>. Completed accurately with fast turnaround.</li>
     </ul>
 
     <h2>Hardware and memory</h2>
 
-    <p>With <b>GPU offload maxed out</b>, <b>Flash Attention</b> enabled, and <b>quantized KV caches</b> (<code>Q8_0</code> for K, <code>Q4_0</code> for V), the workload saturated all <span class="num">16/16</span> GB of VRAM and spilled over into system memory, peaking at <span class="num">29/32</span> GB of RAM. Despite relying on DDR4 offloading, generation speeds stayed between <span class="num">14</span> and <span class="num">27 tok/s</span>, making it slow enough to require patience on multi-minute reasoning tasks, yet fully viable for unattended local coding workflows.</p>
+    <p>With <b>GPU offload maxed out</b>, <b>Flash Attention</b> enabled, and <b>quantized KV caches</b> (<code>Q8_0</code> for K, <code>Q4_0</code> for V), the workload saturated all <span class="num">16/16</span> GB of VRAM and spilled over into system memory, peaking at <span class="num">29/32</span> GB of RAM. Despite relying on DDR4 offloading, generation speeds stayed between <span class="num">14</span> and <span class="num">27 tok/s</span>, slow for multi-minute reasoning tasks but workable for unattended local coding workflows.</p>
 
     <h2>Verdict</h2>
 
     <p>If you have 16 GB of VRAM paired with 32 GB of system RAM, <code>IQ3_XXS</code> makes Qwen 4 35B usable for multi-step coding tasks. Throughput dips under heavier context loads, but accuracy held on every prompt.</p>
+
+    <h2>Model outputs</h2>
+
+    <p>Everything this run generated: screenshots of the two visual prompts, the full source of each file, and the run notes.</p>
+
+    <div class="output-gallery">
+      <figure class="output-shot">
+        <a href="assets/models/qwen4-35b/tetris.png" target="_blank" rel="noopener"><img src="assets/models/qwen4-35b/tetris.png" alt="Qwen 4 35B's Terminal Tetris running in a terminal" width="421" height="400" loading="lazy"></a>
+        <figcaption><b>Prompt 1 · Terminal Tetris</b>: output from this run</figcaption>
+      </figure>
+      <figure class="output-shot">
+        <a href="assets/models/qwen4-35b/astar.png" target="_blank" rel="noopener"><img src="assets/models/qwen4-35b/astar.png" alt="Qwen 4 35B's A* pathfinding visualizer in a browser, with a computed path on the grid" width="1682" height="871" loading="lazy"></a>
+        <figcaption><b>Prompt 2 · A* pathfinding visualizer</b>: the generated page, running</figcaption>
+      </figure>
+    </div>
+
+    <h3>Generated code</h3>
+
+    <div class="code-card output-code" data-src="assets/models/qwen4-35b/tetris_cli.py">
+      <div class="code-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span class="code-name">tetris_cli.py</span>
+        <span class="code-meta">Prompt 1</span>
+        <span class="code-actions">
+          <button type="button" class="copy-btn code-toggle" aria-expanded="false">Show code</button>
+          <a class="copy-btn dl-btn" href="assets/models/qwen4-35b/tetris_cli.py" download="tetris_cli.py">Download</a>
+        </span>
+      </div>
+      <pre hidden><code></code></pre>
+    </div>
+
+    <div class="code-card output-code" data-src="assets/models/qwen4-35b/astar.html">
+      <div class="code-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span class="code-name">astar.html</span>
+        <span class="code-meta">Prompt 2</span>
+        <span class="code-actions">
+          <button type="button" class="copy-btn code-toggle" aria-expanded="false">Show code</button>
+          <a class="copy-btn dl-btn" href="assets/models/qwen4-35b/astar.html" download="astar.html">Download</a>
+        </span>
+      </div>
+      <pre hidden><code></code></pre>
+    </div>
+
+    <details class="run-notes">
+      <summary>Run notes</summary>
+      <div class="notes-body">
+        <h3>Setup</h3>
+        <ul>
+          <li><b>Harness</b>: Opencode CLI</li>
+          <li><b>Quant</b>: <code>IQ3_XXS</code> from ISTA LABS</li>
+        </ul>
+        <h3>Settings</h3>
+        <ul>
+          <li><b>Context</b>: 64k · <b>GPU offload</b>: max · <b>CPU threads</b>: max</li>
+          <li><b>Eval batch</b>: 2048 · <b>Physical batch</b>: 512 · <b>Flash attention</b>: on</li>
+          <li><b>Temperature</b>: 0.6 · <b>Reasoning budget</b>: 16k · <b>Repeat penalty</b>: off</li>
+          <li><b>KV cache</b>: offload to GPU on, unified cache on, K quantized <code>Q8_0</code>, V quantized <code>Q4_0</code></li>
+          <li><b>Sampling</b>: top-k 20, top-p 0.95, min-p 0 · <b>mmap</b>: on</li>
+        </ul>
+      </div>
+    </details>
 
   </main>
 
@@ -91,6 +153,7 @@
     </div>
   </footer>
 
+  <script src="assets/outputs.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

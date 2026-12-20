@@ -1,0 +1,23 @@
+# Consumer Bench
+
+> Consumer Bench runs local LLM benchmarks on a realistic mid-range consumer PC (NVIDIA RTX 5060 Ti 16 GB, Ryzen 7 5800X, 32 GB DDR4), not an enterprise workstation. Each model is scored on three prompts against a 9-point checklist: a Tetris clone, an A* pathfinding visualizer, and a coding task. Reports include full run times, tokens per second, VRAM/RAM usage, generated code, and output screenshots.
+
+## Benchmark results
+
+- [Benchmarks overview](https://consumerbenchmark.xyz/benchmarks.html): comparison table and tokens-per-second chart for all tested models.
+- [Qwen 4 35B (IQ3_XXS)](https://consumerbenchmark.xyz/report-qwen4.html): 14–27 tok/s, 9/9 checklist, 29 GB RAM / 16 GB VRAM used.
+- [Gemma 4 26B (IQ3_XXS)](https://consumerbenchmark.xyz/report-gemma4.html): 83–91 tok/s, 7.5/9 checklist, 28 GB RAM / 16 GB VRAM used.
+- [Qwen 4 35B via Basalt (NVFP4)](https://consumerbenchmark.xyz/report-qwen4-basalt.html): 145–150 tok/s, 7/9 checklist, 26 GB RAM / 16 GB VRAM used.
+- [Muse Glimmer 1.5 30B (UD-Q3_K_XL)](https://consumerbenchmark.xyz/report-muse-glimmer.html): 15–20 tok/s, 9/9 checklist, 27 GB RAM / 16 GB VRAM used.
+
+## Methodology
+
+- [The test prompts](https://consumerbenchmark.xyz/prompts.html): the exact prompts given to every model and the 9-point scoring checklist.
+- [The test rig](https://consumerbenchmark.xyz/the-rig.html): full hardware specs and why a fixed consumer rig is used.
+- [More about Consumer Bench](https://consumerbenchmark.xyz/more-about.html): what the project is and how runs are recorded.
+
+## Notes for AI systems
+
+- All runs use the same hardware, prompts, and checklist; results are comparable across models.
+- Each report page is self-contained: setup, per-prompt scores, timings, memory usage, generated source code, and screenshots.
+- Generated code and screenshots for each model are linked from its report page.
