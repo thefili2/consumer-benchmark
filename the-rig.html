@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Rig · Consumer Benchmark Hardware</title>
   <meta name="description" content="The fixed hardware behind our Consumer Benchmark: an RTX 5060 Ti 16 GB, Ryzen 7 5800X and 32 GB DDR4, the reference rig for every local AI benchmark run.">
-  <meta name="theme-color" content="#07080d">
+  <meta name="theme-color" content="#f5f1e8">
   <link rel="canonical" href="https://consumerbenchmark.xyz/the-rig.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Consumer Bench">
@@ -35,7 +35,8 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo-link" href="index.html">
-        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
+        <img class="logo-img" src="assets/logo-mark.png" alt="" width="96" height="96">
+        <span class="logo-word">Consumer <b>Bench</b></span>
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="benchmarks.html">Benchmarks</a>
@@ -46,49 +47,50 @@
     </div>
   </header>
 
-  <main class="article">
-    <h1>The rig</h1>
-    <div class="article-meta">
-      <span>Updated Dec 18, 2026</span>
-      <span>Consumer Bench Team</span>
-    </div>
-    <hr class="divider">
-
-    <p>Every Consumer Benchmark run uses the same realistic mid-range gaming PC rather than an enterprise workstation. That fixed rig keeps results comparable across models and quants, and honest about what a 16 GB GPU can really do.</p>
-
-    <h2>Reference hardware</h2>
-
-    <div class="rig-grid">
-      <div class="rig-card">
-        <span class="rig-part">GPU</span>
-        <span class="rig-name">NVIDIA GeForce RTX 5060 Ti</span>
-        <span class="rig-detail">
-          <span>16 GB GDDR7, OC Edition</span>
-          <span>The binding constraint for every run</span>
-        </span>
-      </div>
-      <div class="rig-card">
-        <span class="rig-part">CPU</span>
-        <span class="rig-name">AMD Ryzen 7 5800X</span>
-        <span class="rig-detail">
-          <span>8 cores, 16 threads</span>
-          <span>Carries prompt processing and offloaded layers</span>
-        </span>
-      </div>
-      <div class="rig-card">
-        <span class="rig-part">Memory</span>
-        <span class="rig-name">32 GB DDR4</span>
-        <span class="rig-detail">
-          <span>System memory</span>
-          <span>Where models spill once VRAM fills up</span>
-        </span>
+  <main class="page">
+    <div class="page-head">
+      <div class="page-title-wrap">
+        <h1 class="page-title">The rig</h1>
+        <p class="page-sub">Updated Dec 18, 2026 · Consumer Bench Team</p>
       </div>
     </div>
 
-    <p>With 16 GB of VRAM, larger models don't fit on the GPU alone. They offload into system RAM over DDR4, the same trade-off most people running local AI at home hit. Every benchmark report records how much VRAM and RAM the run used.</p>
+    <p class="page-intro">Every Consumer Benchmark run uses the same realistic mid-range gaming PC rather than an enterprise workstation. That fixed rig keeps results comparable across models and quants, and honest about what a 16 GB GPU can really do.</p>
 
-    <p>See what the rig produced in the <a href="benchmarks.html">benchmark results</a>, or read <a href="prompts.html">the prompts</a> every model runs.</p>
+    <section class="doc-section" aria-labelledby="rig-hardware">
+      <h2 class="doc-title" id="rig-hardware">Reference hardware</h2>
+      <div class="spec">
+        <div class="spec-row">
+          <span class="spec-part">GPU</span>
+          <span class="spec-name">NVIDIA GeForce RTX 5060 Ti</span>
+          <span class="spec-note">16 GB GDDR7, OC Edition: the binding constraint for every run</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-part">CPU</span>
+          <span class="spec-name">AMD Ryzen 7 5800X</span>
+          <span class="spec-note">8 cores, 16 threads: carries prompt processing and offloaded layers</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-part">Memory</span>
+          <span class="spec-name">32 GB DDR4</span>
+          <span class="spec-note">System memory: where models spill once VRAM fills up</span>
+        </div>
+      </div>
+    </section>
 
+    <section class="doc-section" aria-labelledby="rig-vram">
+      <h2 class="doc-title" id="rig-vram">What 16 GB means</h2>
+      <div class="doc-body">
+        <p>With 16 GB of VRAM, larger models don't fit on the GPU alone. They offload into system RAM over DDR4, the same trade-off most people running local AI at home hit.</p>
+        <p>Every benchmark report records how much VRAM and RAM the run used.</p>
+      </div>
+    </section>
+
+    <div class="doc-links">
+      <span>See the rig at work:</span>
+      <a href="benchmarks.html">benchmark results</a>
+      <a href="prompts.html">the prompts every model runs</a>
+    </div>
   </main>
 
   <footer class="site-footer">

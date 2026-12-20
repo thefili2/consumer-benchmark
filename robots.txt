@@ -1,4 +1,4 @@
-# Consumer Bench — https://consumerbenchmark.xyz
+# Consumer Bench: https://consumerbenchmark.xyz
 User-agent: *
 Allow: /
 

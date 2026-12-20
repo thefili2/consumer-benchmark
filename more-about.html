@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · Consumer Bench</title>
   <meta name="description" content="Why Consumer Bench exists: an independent, reproducible local AI benchmark that publishes real results from one ordinary mid-range PC, failures included.">
-  <meta name="theme-color" content="#07080d">
+  <meta name="theme-color" content="#f5f1e8">
   <link rel="canonical" href="https://consumerbenchmark.xyz/more-about.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Consumer Bench">
@@ -35,7 +35,8 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo-link" href="index.html">
-        <img class="logo-img" src="assets/logo.png" alt="Consumer Bench" width="558" height="136">
+        <img class="logo-img" src="assets/logo-mark.png" alt="" width="96" height="96">
+        <span class="logo-word">Consumer <b>Bench</b></span>
       </a>
       <nav class="main-nav" aria-label="Main">
         <a href="benchmarks.html">Benchmarks</a>
@@ -46,32 +47,41 @@
     </div>
   </header>
 
-  <main class="article">
-    <h1>About the project</h1>
-    <p class="lead">Consumer Bench is an independent local AI benchmark: standardized coding tasks on an ordinary mid-range PC, so the numbers match what you'd see at home.</p>
-    <div class="article-meta">
-      <span>Updated Dec 18, 2026</span>
-      <span>Consumer Bench Team</span>
+  <main class="page">
+    <div class="page-head">
+      <div class="page-title-wrap">
+        <h1 class="page-title">About the project</h1>
+        <p class="page-sub">Updated Dec 18, 2026 · Consumer Bench Team</p>
+      </div>
     </div>
 
-    <hr class="divider">
+    <p class="page-intro">Consumer Bench is an independent local AI benchmark: standardized coding tasks on an ordinary mid-range PC, so the numbers match what you'd see at home.</p>
 
-    <h2>Why it exists</h2>
+    <section class="doc-section" aria-labelledby="about-why">
+      <h2 class="doc-title" id="about-why">Why it exists</h2>
+      <div class="doc-body">
+        <p>Most published benchmarks run on high-end workstations or isolated synthetic tests that rarely reflect daily use. A model that hits a number on a 48 GB datacenter card tells you little if your machine has 16 GB of VRAM.</p>
+        <p>This project fills that gap with one consistent reference point: real prompts, real tools, one accessible rig.</p>
+      </div>
+    </section>
 
-    <p>Most published benchmarks run on high-end workstations or isolated synthetic tests that rarely reflect daily use. A model that hits a number on a 48 GB datacenter card tells you little if your machine has 16 GB of VRAM. This project fills that gap with one consistent reference point: real prompts, real tools, one accessible rig.</p>
+    <section class="doc-section" aria-labelledby="about-how">
+      <h2 class="doc-title" id="about-how">How we test</h2>
+      <div class="doc-body">
+        <ul>
+          <li>Each model runs the same three <a href="prompts.html">coding prompts</a>, served locally with the quant most people would actually download</li>
+          <li>Every run records tokens per second, time to finish, accuracy checks, and VRAM and RAM usage</li>
+          <li>Every result is published as a full report, quant, context window and failures included</li>
+        </ul>
+      </div>
+    </section>
 
-    <h2>How we test</h2>
-
-    <ul>
-      <li>Each model runs the same three <a href="prompts.html">coding prompts</a>, served locally with the quant most people would actually download</li>
-      <li>Every run records tokens per second, time to finish, accuracy checks, and VRAM and RAM usage</li>
-      <li>Every result is published as a full report, quant, context window and failures included</li>
-    </ul>
-
-    <h2>Contact</h2>
-
-    <p>The source and results live on <a href="https://github.com/thefili2" target="_blank" rel="noopener">GitHub</a>, and updates go out on <a href="https://x.com/filicodes" target="_blank" rel="noopener">X</a>.</p>
-
+    <section class="doc-section" aria-labelledby="about-contact">
+      <h2 class="doc-title" id="about-contact">Contact</h2>
+      <div class="doc-body">
+        <p>The source and results live on <a href="https://github.com/thefili2" target="_blank" rel="noopener">GitHub</a>, and updates go out on <a href="https://x.com/filicodes" target="_blank" rel="noopener">X</a>.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
