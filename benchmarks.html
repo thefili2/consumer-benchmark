@@ -46,9 +46,10 @@
 
   <main class="page">
     <div class="page-head">
-      <h1 class="page-title">Local AI benchmark results
-        <small>Consumer Benchmark · 4 models · RTX 5060 Ti 16 GB · Ryzen 7 5800X · 32 GB DDR4</small>
-      </h1>
+      <div class="page-title-wrap">
+        <h1 class="page-title">Local AI benchmark results</h1>
+        <p class="page-sub">Consumer Benchmark · 4 models · RTX 5060 Ti 16 GB · Ryzen 7 5800X · 32 GB DDR4</p>
+      </div>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
         <input id="search" type="text" placeholder="Search" aria-label="Search models" autocomplete="off">
@@ -59,18 +60,18 @@
 
     <section class="chart-card" aria-labelledby="chart-title">
       <h2 class="chart-title" id="chart-title">Speed vs. accuracy</h2>
-      <p class="chart-sub">Tokens per second (bar, top) and accuracy score (dot, bottom) per model, same prompts.</p>
+      <p class="chart-sub">Tokens per second per model (bars, top) and accuracy out of 9 (dots on the rail, bottom), same prompts.</p>
       <div class="chart" id="glance-chart" role="img" aria-label="Bar chart: Muse Glimmer 1.5 30B UD-Q3_K_XL 20 tok/s, 9/9; Qwen 4 35B IQ3_XXS 27 tok/s, 9/9; Gemma 4 26B IQ3_XXS 91 tok/s, 7.5/9; Qwen 4 35B Basalt NVFP4 150 tok/s, 7/9.">
         <!-- Row 1: speed -->
-        <div class="chart-row"><span class="chart-label">Muse Glimmer 1.5 30B <small>UD-Q3_K_XL</small></span><span class="chart-track"><span class="chart-bar" style="width:13.3%"><b>20 tok/s</b></span></span></div>
-        <div class="chart-row"><span class="chart-label">Qwen 4 35B <small>IQ3_XXS</small></span><span class="chart-track"><span class="chart-bar" style="width:18%"><b>27 tok/s</b></span></span></div>
-        <div class="chart-row"><span class="chart-label">Gemma 4 26B <small>IQ3_XXS</small></span><span class="chart-track"><span class="chart-bar" style="width:60.7%"><b>91 tok/s</b></span></span></div>
-        <div class="chart-row"><span class="chart-label">Qwen 4 35B (Basalt) <small>NVFP4</small></span><span class="chart-track"><span class="chart-bar" style="width:100%"><b>150 tok/s</b></span></span></div>
+        <div class="chart-row"><span class="chart-label">Muse Glimmer 1.5 30B <small>UD-Q3_K_XL</small></span><span class="chart-track"><span class="chart-bar" style="width:13.3%"></span></span><span class="chart-val">20 tok/s</span></div>
+        <div class="chart-row"><span class="chart-label">Qwen 4 35B <small>IQ3_XXS</small></span><span class="chart-track"><span class="chart-bar" style="width:18%"></span></span><span class="chart-val">27 tok/s</span></div>
+        <div class="chart-row"><span class="chart-label">Gemma 4 26B <small>IQ3_XXS</small></span><span class="chart-track"><span class="chart-bar" style="width:60.7%"></span></span><span class="chart-val">91 tok/s</span></div>
+        <div class="chart-row"><span class="chart-label">Qwen 4 35B (Basalt) <small>NVFP4</small></span><span class="chart-track"><span class="chart-bar" style="width:100%"></span></span><span class="chart-val">150 tok/s</span></div>
         <!-- Row 2: accuracy -->
-        <div class="chart-row chart-row-acc"><span class="chart-label">Accuracy score</span><span class="chart-track acc"><span class="chart-dot" style="left:calc(100% - 16px)"><b>9/9</b></span></span></div>
-        <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:calc(100% - 16px)"><b>9/9</b></span></span></div>
-        <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:83.3%"><b>7.5/9</b></span></span></div>
-        <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:77.8%"><b>7/9</b></span></span></div>
+        <div class="chart-row chart-row-acc"><span class="chart-label">Accuracy score</span><span class="chart-track acc"><span class="chart-dot" style="left:calc(100% - 4px)"></span></span><span class="chart-val">9/9</span></div>
+        <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:calc(100% - 4px)"></span></span><span class="chart-val">9/9</span></div>
+        <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:83.3%"></span></span><span class="chart-val">7.5/9</span></div>
+        <div class="chart-row chart-row-acc"><span class="chart-label"></span><span class="chart-track acc"><span class="chart-dot" style="left:77.8%"></span></span><span class="chart-val">7/9</span></div>
       </div>
     </section>
 
